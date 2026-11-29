@@ -156,7 +156,9 @@ for (bn, pid, bat, rep), d in list(idx.items()):
         tempos[m].append(med[m])
     for m in IDA:
         ratios[m].append(med[m] / med["best_first"])
-P(f"Pares com 3 repetições completas e status OK nos 3 motores: **{n3}**.\n")
+P(f"Pares com 3 repetições completas e status OK nos 3 motores: **{n3}** de 150 escolhidos. "
+  "Os demais tiveram TIMEOUT em algum motor (180 s) e ficam **fora** desta média; como quem estoura é quase "
+  "sempre o IDA*, a razão de tempo aqui é **subestimada** (viés a favor do IDA*). Ver seção 7.\n")
 if n3:
     P("| Motor | Tempo médio por par (s) | Razão IDA*/baseline: média ± desvio (entre pares) | mediana |")
     P("|:--|--:|:--|--:|")
