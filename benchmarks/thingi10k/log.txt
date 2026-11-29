@@ -2398,3 +2398,353 @@
 [2026-11-28T23:55:54]   B1 best_first         OK       base         rss=5.9MB t=0.02s sub=10583
 [2026-11-28T23:55:54]   B1 idastar_fixed      OK       EXACT MATCH  rss=3.9MB t=0.09s sub=79944
 [2026-11-28T23:55:54]   B1 idastar_bisection  OK       EXACT MATCH  rss=3.9MB t=0.05s sub=43987
+[2026-11-28T23:55:54] tetwild_81637 faces A=64 B=1306 (malhas em 0.0s)
+[2026-11-28T23:55:55]   A1 best_first         OK       base         rss=124.6MB t=0.95s sub=405402
+[2026-11-28T23:55:58]   A1 idastar_fixed      OK       EXACT MATCH  rss=5.3MB t=3.05s sub=2209250
+[2026-11-28T23:56:00]   A1 idastar_bisection  OK       EXACT MATCH  rss=5.3MB t=1.75s sub=1270325
+[2026-11-28T23:56:01]   B1 best_first         OK       base         rss=124.6MB t=0.95s sub=405402
+[2026-11-28T23:56:04]   B1 idastar_fixed      OK       EXACT MATCH  rss=5.3MB t=3.06s sub=2209250
+[2026-11-28T23:56:05]   B1 idastar_bisection  OK       EXACT MATCH  rss=5.3MB t=1.74s sub=1270325
+[2026-11-28T23:56:07] decim_92956 faces A=358 B=178 (malhas em 1.2s)
+[2026-11-28T23:56:07]   A1 best_first         OK       base         rss=0.8MB t=0.01s sub=260
+[2026-11-28T23:56:07]   A1 idastar_fixed      OK       CONVERGED    rss=0.3MB t=0.01s sub=1978
+[2026-11-28T23:56:07]   A1 idastar_bisection  OK       CONVERGED    rss=0.5MB t=0.01s sub=776
+[2026-11-28T23:56:07]   B1 best_first         OK       base         rss=1.0MB t=0.01s sub=260
+[2026-11-28T23:56:07]   B1 idastar_fixed      OK       CONVERGED    rss=0.8MB t=0.01s sub=1978
+[2026-11-28T23:56:07]   B1 idastar_bisection  OK       CONVERGED    rss=0.8MB t=0.01s sub=776
+[2026-11-28T23:56:07] tetwild_83006 faces A=128 B=679 (malhas em 0.0s)
+[2026-11-28T23:56:07]   A1 best_first         OK       base         rss=5.8MB t=0.03s sub=6651
+[2026-11-28T23:56:07]   A1 idastar_fixed      OK       CONVERGED    rss=4.7MB t=0.04s sub=34023
+[2026-11-28T23:56:07]   A1 idastar_bisection  OK       CONVERGED    rss=4.7MB t=0.03s sub=14259
+[2026-11-28T23:56:07]   B1 best_first         OK       base         rss=5.9MB t=0.03s sub=6651
+[2026-11-28T23:56:07]   B1 idastar_fixed      OK       CONVERGED    rss=4.7MB t=0.04s sub=34023
+[2026-11-28T23:56:07]   B1 idastar_bisection  OK       CONVERGED    rss=4.7MB t=0.03s sub=14259
+[2026-11-28T23:56:08] decim_57420 faces A=156 B=78 (malhas em 1.2s)
+[2026-11-28T23:56:08]   A1 best_first         OK       base         rss=0.6MB t=0.01s sub=2168
+[2026-11-28T23:56:08]   A1 idastar_fixed      OK       EXACT MATCH  rss=4.0MB t=0.03s sub=19581
+[2026-11-28T23:56:08]   A1 idastar_bisection  OK       EXACT MATCH  rss=4.0MB t=0.02s sub=11624
+[2026-11-28T23:56:08]   B1 best_first         OK       base         rss=0.9MB t=0.01s sub=2168
+[2026-11-28T23:56:08]   B1 idastar_fixed      OK       EXACT MATCH  rss=3.9MB t=0.03s sub=19581
+[2026-11-28T23:56:08]   B1 idastar_bisection  OK       EXACT MATCH  rss=4.0MB t=0.02s sub=11624
+[2026-11-28T23:56:08] tetwild_674846 faces A=776 B=1178 (malhas em 0.0s)
+[2026-11-28T23:56:09]   A1 best_first         OK       base         rss=53.9MB t=0.48s sub=191440
+[2026-11-28T23:56:10]   A1 idastar_fixed      OK       EXACT MATCH  rss=8.4MB t=1.58s sub=1264650
+[2026-11-28T23:56:11]   A1 idastar_bisection  OK       EXACT MATCH  rss=8.4MB t=0.88s sub=681590
+[2026-11-28T23:56:12]   B1 best_first         OK       base         rss=54.1MB t=0.48s sub=191440
+[2026-11-28T23:56:13]   B1 idastar_fixed      OK       EXACT MATCH  rss=8.4MB t=1.61s sub=1264650
+[2026-11-28T23:56:14]   B1 idastar_bisection  OK       EXACT MATCH  rss=8.4MB t=0.90s sub=681590
+[2026-11-28T23:56:15] decim_97942 faces A=16 B=8 (malhas em 1.2s)
+[2026-11-28T23:56:15]   A1 best_first         OK       base         rss=0.6MB t=0.01s sub=14
+[2026-11-28T23:56:15]   A1 idastar_fixed      OK       EXACT MATCH  rss=0.4MB t=0.01s sub=52
+[2026-11-28T23:56:15]   A1 idastar_bisection  OK       EXACT MATCH  rss=0.4MB t=0.01s sub=30
+[2026-11-28T23:56:15]   B1 best_first         OK       base         rss=0.8MB t=0.01s sub=14
+[2026-11-28T23:56:15]   B1 idastar_fixed      OK       EXACT MATCH  rss=0.9MB t=0.01s sub=52
+[2026-11-28T23:56:15]   B1 idastar_bisection  OK       EXACT MATCH  rss=0.8MB t=0.01s sub=30
+[2026-11-28T23:56:15] tetwild_53427 faces A=12 B=572 (malhas em 0.0s)
+[2026-11-28T23:56:16]   A1 best_first         OK       base         rss=39.5MB t=0.23s sub=103775
+[2026-11-28T23:56:17]   A1 idastar_fixed      OK       EXACT MATCH  rss=4.2MB t=1.01s sub=725055
+[2026-11-28T23:56:17]   A1 idastar_bisection  OK       EXACT MATCH  rss=4.2MB t=0.62s sub=458763
+[2026-11-28T23:56:17]   B1 best_first         OK       base         rss=39.5MB t=0.23s sub=103775
+[2026-11-28T23:56:18]   B1 idastar_fixed      OK       EXACT MATCH  rss=4.2MB t=1.02s sub=725055
+[2026-11-28T23:56:19]   B1 idastar_bisection  OK       EXACT MATCH  rss=4.2MB t=0.62s sub=458763
+[2026-11-28T23:56:20] decim_136403 faces A=458 B=228 (malhas em 1.2s)
+[2026-11-28T23:56:20]   A1 best_first         OK       base         rss=0.6MB t=0.01s sub=2033
+[2026-11-28T23:56:20]   A1 idastar_fixed      OK       CONVERGED    rss=4.2MB t=0.02s sub=13392
+[2026-11-28T23:56:20]   A1 idastar_bisection  OK       CONVERGED    rss=0.4MB t=0.01s sub=7288
+[2026-11-28T23:56:20]   B1 best_first         OK       base         rss=1.5MB t=0.01s sub=2033
+[2026-11-28T23:56:20]   B1 idastar_fixed      OK       CONVERGED    rss=4.2MB t=0.02s sub=13392
+[2026-11-28T23:56:20]   B1 idastar_bisection  OK       CONVERGED    rss=0.8MB t=0.01s sub=7288
+[2026-11-28T23:56:20] tetwild_104512 faces A=464 B=1668 (malhas em 0.0s)
+[2026-11-28T23:56:21]   A1 best_first         OK       base         rss=31.4MB t=0.23s sub=84446
+[2026-11-28T23:56:21]   A1 idastar_fixed      OK       EXACT MATCH  rss=10.2MB t=0.65s sub=610149
+[2026-11-28T23:56:22]   A1 idastar_bisection  OK       EXACT MATCH  rss=10.2MB t=0.46s sub=391731
+[2026-11-28T23:56:22]   B1 best_first         OK       base         rss=31.4MB t=0.24s sub=84446
+[2026-11-28T23:56:23]   B1 idastar_fixed      OK       EXACT MATCH  rss=10.2MB t=0.65s sub=610149
+[2026-11-28T23:56:23]   B1 idastar_bisection  OK       EXACT MATCH  rss=10.2MB t=0.46s sub=391731
+[2026-11-28T23:56:24] decim_1517909 faces A=1008 B=696 (malhas em 1.2s)
+[2026-11-28T23:56:24]   A1 best_first         OK       base         rss=0.4MB t=0.01s sub=220
+[2026-11-28T23:56:24]   A1 idastar_fixed      OK       EXACT MATCH  rss=0.4MB t=0.01s sub=2449
+[2026-11-28T23:56:24]   A1 idastar_bisection  OK       EXACT MATCH  rss=0.4MB t=0.01s sub=1421
+[2026-11-28T23:56:24]   B1 best_first         OK       base         rss=1.1MB t=0.01s sub=220
+[2026-11-28T23:56:24]   B1 idastar_fixed      OK       EXACT MATCH  rss=0.8MB t=0.01s sub=2449
+[2026-11-28T23:56:24]   B1 idastar_bisection  OK       EXACT MATCH  rss=0.8MB t=0.01s sub=1421
+[2026-11-28T23:56:24] tetwild_105803 faces A=124 B=506 (malhas em 0.0s)
+[2026-11-28T23:56:24]   A1 best_first         OK       base         rss=18.4MB t=0.11s sub=47384
+[2026-11-28T23:56:25]   A1 idastar_fixed      OK       EXACT MATCH  rss=5.7MB t=0.37s sub=318955
+[2026-11-28T23:56:25]   A1 idastar_bisection  OK       EXACT MATCH  rss=5.7MB t=0.24s sub=203367
+[2026-11-28T23:56:25]   B1 best_first         OK       base         rss=15.3MB t=0.10s sub=47384
+[2026-11-28T23:56:25]   B1 idastar_fixed      OK       EXACT MATCH  rss=5.7MB t=0.36s sub=318955
+[2026-11-28T23:56:26]   B1 idastar_bisection  OK       EXACT MATCH  rss=5.7MB t=0.25s sub=203367
+[2026-11-28T23:56:27] decim_65399 faces A=536 B=268 (malhas em 1.2s)
+[2026-11-28T23:56:27]   A1 best_first         OK       base         rss=15.1MB t=0.12s sub=37354
+[2026-11-28T23:56:27]   A1 idastar_fixed      OK       EXACT MATCH  rss=5.1MB t=0.44s sub=221853
+[2026-11-28T23:56:28]   A1 idastar_bisection  OK       EXACT MATCH  rss=5.1MB t=0.32s sub=154734
+[2026-11-28T23:56:28]   B1 best_first         OK       base         rss=13.6MB t=0.11s sub=37354
+[2026-11-28T23:56:28]   B1 idastar_fixed      OK       EXACT MATCH  rss=5.1MB t=0.44s sub=221853
+[2026-11-28T23:56:29]   B1 idastar_bisection  OK       EXACT MATCH  rss=5.1MB t=0.33s sub=154734
+[2026-11-28T23:56:29] tetwild_62860 faces A=96 B=1752 (malhas em 0.0s)
+[2026-11-28T23:56:30]   A1 best_first         OK       base         rss=153.7MB t=1.13s sub=459800
+[2026-11-28T23:56:33]   A1 idastar_fixed      OK       EXACT MATCH  rss=6.3MB t=3.52s sub=2519550
+[2026-11-28T23:56:36]   A1 idastar_bisection  OK       EXACT MATCH  rss=6.3MB t=2.48s sub=1791528
+[2026-11-28T23:56:37]   B1 best_first         OOM      OOM          rss=128.6MB t=1.09s sub=
+[2026-11-28T23:56:40]   B1 idastar_fixed      OK       OK (No Base) rss=6.3MB t=3.53s sub=2519550
+[2026-11-28T23:56:43]   B1 idastar_bisection  OK       OK (No Base) rss=6.3MB t=2.49s sub=1791528
+[2026-11-28T23:56:44] decim_39925 faces A=844 B=422 (malhas em 1.2s)
+[2026-11-28T23:56:45]   A1 best_first         OK       base         rss=76.4MB t=0.97s sub=250169
+[2026-11-28T23:56:47]   A1 idastar_fixed      OK       EXACT MATCH  rss=7.4MB t=1.78s sub=811759
+[2026-11-28T23:56:48]   A1 idastar_bisection  OK       EXACT MATCH  rss=7.4MB t=1.67s sub=718451
+[2026-11-28T23:56:49]   B1 best_first         OK       base         rss=76.4MB t=0.97s sub=250169
+[2026-11-28T23:56:51]   B1 idastar_fixed      OK       EXACT MATCH  rss=7.4MB t=1.77s sub=811759
+[2026-11-28T23:56:53]   B1 idastar_bisection  OK       EXACT MATCH  rss=7.4MB t=1.69s sub=718451
+[2026-11-28T23:56:53] tetwild_51494 faces A=696 B=2340 (malhas em 0.0s)
+[2026-11-28T23:56:53]   A1 best_first         OK       base         rss=28.1MB t=0.27s sub=88598
+[2026-11-28T23:56:54]   A1 idastar_fixed      OK       EXACT MATCH  rss=11.6MB t=0.76s sub=669581
+[2026-11-28T23:56:54]   A1 idastar_bisection  OK       EXACT MATCH  rss=11.7MB t=0.50s sub=390559
+[2026-11-28T23:56:55]   B1 best_first         OK       base         rss=28.1MB t=0.28s sub=88598
+[2026-11-28T23:56:56]   B1 idastar_fixed      OK       EXACT MATCH  rss=11.7MB t=0.76s sub=669581
+[2026-11-28T23:56:56]   B1 idastar_bisection  OK       EXACT MATCH  rss=11.7MB t=0.49s sub=390559
+[2026-11-28T23:56:57] decim_96657 faces A=512 B=256 (malhas em 1.2s)
+[2026-11-28T23:56:57]   A1 best_first         OK       base         rss=4.8MB t=0.02s sub=3116
+[2026-11-28T23:56:57]   A1 idastar_fixed      OK       EXACT MATCH  rss=4.3MB t=0.03s sub=33792
+[2026-11-28T23:56:57]   A1 idastar_bisection  OK       EXACT MATCH  rss=4.3MB t=0.02s sub=19333
+[2026-11-28T23:56:57]   B1 best_first         OK       base         rss=4.8MB t=0.02s sub=3116
+[2026-11-28T23:56:57]   B1 idastar_fixed      OK       EXACT MATCH  rss=4.4MB t=0.03s sub=33792
+[2026-11-28T23:56:57]   B1 idastar_bisection  OK       EXACT MATCH  rss=4.3MB t=0.02s sub=19333
+[2026-11-28T23:56:57] tetwild_121400 faces A=438 B=2628 (malhas em 0.0s)
+[2026-11-28T23:56:58]   A1 best_first         OK       base         rss=113.3MB t=0.92s sub=397726
+[2026-11-28T23:57:02]   A1 idastar_fixed      OK       EXACT MATCH  rss=13.4MB t=3.25s sub=2636985
+[2026-11-28T23:57:03]   A1 idastar_bisection  OK       EXACT MATCH  rss=13.3MB t=1.94s sub=1528769
+[2026-11-28T23:57:04]   B1 best_first         OK       base         rss=113.1MB t=0.93s sub=397726
+[2026-11-28T23:57:08]   B1 idastar_fixed      OK       EXACT MATCH  rss=13.4MB t=3.25s sub=2636985
+[2026-11-28T23:57:10]   B1 idastar_bisection  OK       EXACT MATCH  rss=13.3MB t=1.93s sub=1528769
+[2026-11-28T23:57:11] decim_40842 faces A=180 B=90 (malhas em 1.2s)
+[2026-11-28T23:57:11]   A1 best_first         OK       base         rss=0.6MB t=0.01s sub=708
+[2026-11-28T23:57:11]   A1 idastar_fixed      OK       EXACT MATCH  rss=0.5MB t=0.01s sub=6212
+[2026-11-28T23:57:11]   A1 idastar_bisection  OK       EXACT MATCH  rss=0.4MB t=0.01s sub=3406
+[2026-11-28T23:57:11]   B1 best_first         OK       base         rss=0.8MB t=0.01s sub=708
+[2026-11-28T23:57:11]   B1 idastar_fixed      OK       EXACT MATCH  rss=0.8MB t=0.01s sub=6212
+[2026-11-28T23:57:11]   B1 idastar_bisection  OK       EXACT MATCH  rss=0.8MB t=0.01s sub=3406
+[2026-11-28T23:57:11] tetwild_67550 faces A=208 B=1838 (malhas em 0.0s)
+[2026-11-28T23:57:12]   A1 best_first         OK       base         rss=98.5MB t=0.88s sub=338971
+[2026-11-28T23:57:14]   A1 idastar_fixed      OK       EXACT MATCH  rss=8.0MB t=2.78s sub=1940849
+[2026-11-28T23:57:16]   A1 idastar_bisection  OK       EXACT MATCH  rss=8.0MB t=1.68s sub=1158824
+[2026-11-28T23:57:17]   B1 best_first         OK       base         rss=98.4MB t=0.88s sub=338971
+[2026-11-28T23:57:20]   B1 idastar_fixed      OK       EXACT MATCH  rss=8.0MB t=2.78s sub=1940849
+[2026-11-28T23:57:22]   B1 idastar_bisection  OK       EXACT MATCH  rss=8.0MB t=1.68s sub=1158824
+[2026-11-28T23:57:23] decim_472163 faces A=228 B=114 (malhas em 1.2s)
+[2026-11-28T23:57:23]   A1 best_first         OK       base         rss=6.3MB t=0.03s sub=9337
+[2026-11-28T23:57:23]   A1 idastar_fixed      OK       EXACT MATCH  rss=4.2MB t=0.06s sub=38370
+[2026-11-28T23:57:23]   A1 idastar_bisection  OK       EXACT MATCH  rss=4.2MB t=0.05s sub=31241
+[2026-11-28T23:57:23]   B1 best_first         OK       base         rss=5.4MB t=0.02s sub=9337
+[2026-11-28T23:57:23]   B1 idastar_fixed      OK       EXACT MATCH  rss=4.2MB t=0.05s sub=38370
+[2026-11-28T23:57:23]   B1 idastar_bisection  OK       EXACT MATCH  rss=4.2MB t=0.05s sub=31241
+[2026-11-28T23:57:23] tetwild_372601 faces A=244 B=3036 (malhas em 0.0s)
+[2026-11-28T23:57:24]   A1 best_first         OK       base         rss=99.9MB t=0.96s sub=355698
+[2026-11-28T23:57:27]   A1 idastar_fixed      OK       EXACT MATCH  rss=8.0MB t=3.14s sub=2074211
+[2026-11-28T23:57:29]   A1 idastar_bisection  OK       EXACT MATCH  rss=8.0MB t=2.25s sub=1500407
+[2026-11-28T23:57:30]   B1 best_first         OK       base         rss=99.8MB t=0.96s sub=355698
+[2026-11-28T23:57:33]   B1 idastar_fixed      OK       EXACT MATCH  rss=8.0MB t=3.14s sub=2074211
+[2026-11-28T23:57:36]   B1 idastar_bisection  OK       EXACT MATCH  rss=8.0MB t=2.25s sub=1500407
+[2026-11-28T23:57:37] decim_289649 faces A=712 B=356 (malhas em 1.2s)
+[2026-11-28T23:57:37]   A1 best_first         OK       base         rss=5.9MB t=0.05s sub=7850
+[2026-11-28T23:57:37]   A1 idastar_fixed      OK       EXACT MATCH  rss=5.0MB t=0.09s sub=57239
+[2026-11-28T23:57:37]   A1 idastar_bisection  OK       EXACT MATCH  rss=5.0MB t=0.06s sub=33590
+[2026-11-28T23:57:37]   B1 best_first         OK       base         rss=5.6MB t=0.04s sub=7850
+[2026-11-28T23:57:37]   B1 idastar_fixed      OK       EXACT MATCH  rss=4.9MB t=0.09s sub=57239
+[2026-11-28T23:57:37]   B1 idastar_bisection  OK       EXACT MATCH  rss=5.0MB t=0.06s sub=33590
+[2026-11-28T23:57:37] tetwild_73162 faces A=554 B=4382 (malhas em 0.0s)
+[2026-11-28T23:57:38]   A1 best_first         OK       base         rss=67.5MB t=0.66s sub=220927
+[2026-11-28T23:57:41]   A1 idastar_fixed      OK       EXACT MATCH  rss=15.6MB t=2.56s sub=1959162
+[2026-11-28T23:57:42]   A1 idastar_bisection  OK       EXACT MATCH  rss=15.6MB t=1.66s sub=1203237
+[2026-11-28T23:57:43]   B1 best_first         OK       base         rss=67.6MB t=0.67s sub=220927
+[2026-11-28T23:57:45]   B1 idastar_fixed      OK       EXACT MATCH  rss=15.6MB t=2.58s sub=1959162
+[2026-11-28T23:57:47]   B1 idastar_bisection  OK       EXACT MATCH  rss=15.6MB t=1.67s sub=1203237
+[2026-11-28T23:57:48] decim_126195 faces A=884 B=442 (malhas em 1.2s)
+[2026-11-28T23:57:48]   A1 best_first         OK       base         rss=5.3MB t=0.03s sub=6848
+[2026-11-28T23:57:48]   A1 idastar_fixed      OK       EXACT MATCH  rss=5.3MB t=0.05s sub=63451
+[2026-11-28T23:57:48]   A1 idastar_bisection  OK       EXACT MATCH  rss=5.3MB t=0.04s sub=33854
+[2026-11-28T23:57:48]   B1 best_first         OK       base         rss=5.5MB t=0.03s sub=6848
+[2026-11-28T23:57:49]   B1 idastar_fixed      OK       EXACT MATCH  rss=5.2MB t=0.05s sub=63451
+[2026-11-28T23:57:49]   B1 idastar_bisection  OK       EXACT MATCH  rss=5.3MB t=0.04s sub=33854
+[2026-11-28T23:57:49] tetwild_37304 faces A=780 B=2854 (malhas em 0.0s)
+[2026-11-28T23:57:49]   A1 best_first         OK       base         rss=4.8MB t=0.02s sub=2722
+[2026-11-28T23:57:49]   A1 idastar_fixed      OK       EXACT MATCH  rss=4.6MB t=0.02s sub=33770
+[2026-11-28T23:57:49]   A1 idastar_bisection  OK       EXACT MATCH  rss=4.6MB t=0.02s sub=16031
+[2026-11-28T23:57:49]   B1 best_first         OK       base         rss=4.8MB t=0.02s sub=2722
+[2026-11-28T23:57:49]   B1 idastar_fixed      OK       EXACT MATCH  rss=4.6MB t=0.02s sub=33770
+[2026-11-28T23:57:49]   B1 idastar_bisection  OK       EXACT MATCH  rss=4.6MB t=0.02s sub=16031
+[2026-11-28T23:57:50] decim_91206 faces A=852 B=426 (malhas em 1.2s)
+[2026-11-28T23:57:50]   A1 best_first         OK       base         rss=4.4MB t=0.02s sub=3568
+[2026-11-28T23:57:50]   A1 idastar_fixed      OK       EXACT MATCH  rss=4.7MB t=0.03s sub=39698
+[2026-11-28T23:57:50]   A1 idastar_bisection  OK       EXACT MATCH  rss=4.4MB t=0.02s sub=20457
+[2026-11-28T23:57:50]   B1 best_first         OK       base         rss=4.5MB t=0.02s sub=3568
+[2026-11-28T23:57:50]   B1 idastar_fixed      OK       EXACT MATCH  rss=4.8MB t=0.03s sub=39698
+[2026-11-28T23:57:50]   B1 idastar_bisection  OK       EXACT MATCH  rss=4.4MB t=0.02s sub=20457
+[2026-11-28T23:57:50] tetwild_41458 faces A=480 B=1076 (malhas em 0.0s)
+[2026-11-28T23:57:50]   A1 best_first         OK       base         rss=11.9MB t=0.08s sub=31373
+[2026-11-28T23:57:50]   A1 idastar_fixed      OK       EXACT MATCH  rss=7.3MB t=0.25s sub=301229
+[2026-11-28T23:57:51]   A1 idastar_bisection  OK       EXACT MATCH  rss=7.3MB t=0.16s sub=164531
+[2026-11-28T23:57:51]   B1 best_first         OK       base         rss=12.0MB t=0.08s sub=31373
+[2026-11-28T23:57:51]   B1 idastar_fixed      OK       EXACT MATCH  rss=7.3MB t=0.25s sub=301229
+[2026-11-28T23:57:51]   B1 idastar_bisection  OK       EXACT MATCH  rss=7.3MB t=0.16s sub=164531
+[2026-11-28T23:57:52] decim_110211 faces A=672 B=336 (malhas em 1.2s)
+[2026-11-28T23:57:52]   A1 best_first         OK       base         rss=5.1MB t=0.03s sub=5806
+[2026-11-28T23:57:52]   A1 idastar_fixed      OK       EXACT MATCH  rss=4.7MB t=0.08s sub=59991
+[2026-11-28T23:57:52]   A1 idastar_bisection  OK       EXACT MATCH  rss=4.7MB t=0.05s sub=33995
+[2026-11-28T23:57:52]   B1 best_first         OK       base         rss=5.1MB t=0.03s sub=5806
+[2026-11-28T23:57:52]   B1 idastar_fixed      OK       EXACT MATCH  rss=4.7MB t=0.07s sub=59991
+[2026-11-28T23:57:53]   B1 idastar_bisection  OK       EXACT MATCH  rss=4.7MB t=0.05s sub=33995
+[2026-11-28T23:57:53] tetwild_107439 faces A=1010 B=2370 (malhas em 0.0s)
+[2026-11-28T23:57:53]   A1 best_first         OK       base         rss=85.9MB t=0.78s sub=285886
+[2026-11-28T23:57:56]   A1 idastar_fixed      OK       EXACT MATCH  rss=17.6MB t=2.55s sub=2147293
+[2026-11-28T23:57:58]   A1 idastar_bisection  OK       EXACT MATCH  rss=17.6MB t=1.65s sub=1302271
+[2026-11-28T23:57:58]   B1 best_first         OK       base         rss=85.8MB t=0.78s sub=285886
+[2026-11-28T23:58:01]   B1 idastar_fixed      OK       EXACT MATCH  rss=17.6MB t=2.56s sub=2147293
+[2026-11-28T23:58:02]   B1 idastar_bisection  OK       EXACT MATCH  rss=17.6MB t=1.63s sub=1302271
+[2026-11-28T23:58:04] decim_226773 faces A=852 B=426 (malhas em 1.2s)
+[2026-11-28T23:58:04]   A1 best_first         OK       base         rss=4.3MB t=0.02s sub=2063
+[2026-11-28T23:58:04]   A1 idastar_fixed      OK       EXACT MATCH  rss=4.2MB t=0.04s sub=24088
+[2026-11-28T23:58:04]   A1 idastar_bisection  OK       EXACT MATCH  rss=4.2MB t=0.03s sub=12604
+[2026-11-28T23:58:04]   B1 best_first         OK       base         rss=4.4MB t=0.02s sub=2063
+[2026-11-28T23:58:04]   B1 idastar_fixed      OK       EXACT MATCH  rss=4.2MB t=0.04s sub=24088
+[2026-11-28T23:58:04]   B1 idastar_bisection  OK       EXACT MATCH  rss=4.2MB t=0.03s sub=12604
+[2026-11-28T23:58:04] tetwild_472097 faces A=516 B=3578 (malhas em 0.0s)
+[2026-11-28T23:58:07]   A1 best_first         OK       base         rss=280.9MB t=3.00s sub=1016132
+[2026-11-28T23:58:20]   A1 idastar_fixed      OK       EXACT MATCH  rss=15.8MB t=13.19s sub=8438079
+[2026-11-28T23:58:28]   A1 idastar_bisection  OK       EXACT MATCH  rss=15.8MB t=8.39s sub=5398271
+[2026-11-28T23:58:30]   B1 best_first         OOM      OOM          rss=148.7MB t=1.71s sub=
+[2026-11-28T23:58:43]   B1 idastar_fixed      OK       OK (No Base) rss=15.8MB t=13.15s sub=8438079
+[2026-11-28T23:58:52]   B1 idastar_bisection  OK       OK (No Base) rss=15.8MB t=8.40s sub=5398271
+[2026-11-28T23:58:53] decim_69940 faces A=152 B=76 (malhas em 1.2s)
+[2026-11-28T23:58:53]   A1 best_first         OK       base         rss=0.6MB t=0.01s sub=328
+[2026-11-28T23:58:53]   A1 idastar_fixed      OK       EXACT MATCH  rss=0.4MB t=0.01s sub=4078
+[2026-11-28T23:58:53]   A1 idastar_bisection  OK       EXACT MATCH  rss=0.3MB t=0.01s sub=2211
+[2026-11-28T23:58:53]   B1 best_first         OK       base         rss=0.8MB t=0.01s sub=328
+[2026-11-28T23:58:53]   B1 idastar_fixed      OK       EXACT MATCH  rss=0.8MB t=0.01s sub=4078
+[2026-11-28T23:58:53]   B1 idastar_bisection  OK       EXACT MATCH  rss=1.7MB t=0.01s sub=2211
+[2026-11-28T23:58:53] tetwild_213386 faces A=180 B=1051 (malhas em 0.0s)
+[2026-11-28T23:58:53]   A1 best_first         OK       base         rss=5.7MB t=0.03s sub=6752
+[2026-11-28T23:58:53]   A1 idastar_fixed      OK       EXACT MATCH  rss=5.2MB t=0.06s sub=71359
+[2026-11-28T23:58:53]   A1 idastar_bisection  OK       EXACT MATCH  rss=5.2MB t=0.04s sub=31084
+[2026-11-28T23:58:53]   B1 best_first         OK       base         rss=5.8MB t=0.03s sub=6752
+[2026-11-28T23:58:53]   B1 idastar_fixed      OK       EXACT MATCH  rss=5.2MB t=0.06s sub=71359
+[2026-11-28T23:58:53]   B1 idastar_bisection  OK       EXACT MATCH  rss=5.2MB t=0.04s sub=31084
+[2026-11-28T23:58:54] decim_1582423 faces A=182 B=90 (malhas em 1.2s)
+[2026-11-28T23:58:54]   A1 best_first         OK       base         rss=0.6MB t=0.01s sub=15
+[2026-11-28T23:58:54]   A1 idastar_fixed      OK       EXACT MATCH  rss=0.3MB t=0.01s sub=58
+[2026-11-28T23:58:54]   A1 idastar_bisection  OK       EXACT MATCH  rss=0.4MB t=0.01s sub=48
+[2026-11-28T23:58:54]   B1 best_first         OK       base         rss=1.1MB t=0.01s sub=15
+[2026-11-28T23:58:54]   B1 idastar_fixed      OK       EXACT MATCH  rss=1.1MB t=0.01s sub=58
+[2026-11-28T23:58:54]   B1 idastar_bisection  OK       EXACT MATCH  rss=0.8MB t=0.01s sub=48
+[2026-11-28T23:58:54] tetwild_60554 faces A=172 B=1479 (malhas em 0.0s)
+[2026-11-28T23:58:55]   A1 best_first         OK       base         rss=7.6MB t=0.05s sub=14206
+[2026-11-28T23:58:55]   A1 idastar_fixed      OK       CONVERGED    rss=5.5MB t=0.17s sub=150836
+[2026-11-28T23:58:55]   A1 idastar_bisection  OK       CONVERGED    rss=5.6MB t=0.10s sub=78633
+[2026-11-28T23:58:55]   B1 best_first         OK       base         rss=7.5MB t=0.05s sub=14206
+[2026-11-28T23:58:55]   B1 idastar_fixed      OK       CONVERGED    rss=5.6MB t=0.17s sub=150836
+[2026-11-28T23:58:55]   B1 idastar_bisection  OK       CONVERGED    rss=5.5MB t=0.10s sub=78633
+[2026-11-28T23:58:56] decim_108328 faces A=362 B=180 (malhas em 1.2s)
+[2026-11-28T23:58:56]   A1 best_first         OK       base         rss=0.5MB t=0.01s sub=317
+[2026-11-28T23:58:56]   A1 idastar_fixed      OK       EXACT MATCH  rss=0.6MB t=0.01s sub=3107
+[2026-11-28T23:58:56]   A1 idastar_bisection  OK       EXACT MATCH  rss=0.3MB t=0.01s sub=1459
+[2026-11-28T23:58:56]   B1 best_first         OK       base         rss=0.8MB t=0.01s sub=317
+[2026-11-28T23:58:56]   B1 idastar_fixed      OK       EXACT MATCH  rss=0.8MB t=0.01s sub=3107
+[2026-11-28T23:58:56]   B1 idastar_bisection  OK       EXACT MATCH  rss=0.8MB t=0.01s sub=1459
+[2026-11-28T23:58:56] tetwild_107402 faces A=860 B=1906 (malhas em 0.0s)
+[2026-11-28T23:58:57]   A1 best_first         OK       base         rss=39.1MB t=0.37s sub=129186
+[2026-11-28T23:58:58]   A1 idastar_fixed      OK       EXACT MATCH  rss=8.9MB t=1.45s sub=996763
+[2026-11-28T23:58:59]   A1 idastar_bisection  OK       EXACT MATCH  rss=8.9MB t=0.85s sub=568213
+[2026-11-28T23:58:59]   B1 best_first         OK       base         rss=39.1MB t=0.36s sub=129186
+[2026-11-28T23:59:01]   B1 idastar_fixed      OK       EXACT MATCH  rss=8.9MB t=1.46s sub=996763
+[2026-11-28T23:59:02]   B1 idastar_bisection  OK       EXACT MATCH  rss=8.9MB t=0.85s sub=568213
+[2026-11-28T23:59:03] decim_1452679 faces A=232 B=116 (malhas em 1.2s)
+[2026-11-28T23:59:03]   A1 best_first         OK       base         rss=0.4MB t=0.01s sub=736
+[2026-11-28T23:59:03]   A1 idastar_fixed      OK       EXACT MATCH  rss=0.4MB t=0.01s sub=9385
+[2026-11-28T23:59:03]   A1 idastar_bisection  OK       EXACT MATCH  rss=0.7MB t=0.01s sub=4669
+[2026-11-28T23:59:03]   B1 best_first         OK       base         rss=0.8MB t=0.01s sub=736
+[2026-11-28T23:59:03]   B1 idastar_fixed      OK       EXACT MATCH  rss=1.1MB t=0.01s sub=9385
+[2026-11-28T23:59:03]   B1 idastar_bisection  OK       EXACT MATCH  rss=0.8MB t=0.01s sub=4669
+[2026-11-28T23:59:03] tetwild_1036462 faces A=844 B=1318 (malhas em 0.0s)
+[2026-11-28T23:59:03]   A1 best_first         OK       base         rss=41.3MB t=0.30s sub=142034
+[2026-11-28T23:59:04]   A1 idastar_fixed      OK       EXACT MATCH  rss=11.2MB t=0.87s sub=876447
+[2026-11-28T23:59:05]   A1 idastar_bisection  OK       EXACT MATCH  rss=11.2MB t=0.63s sub=588246
+[2026-11-28T23:59:05]   B1 best_first         OK       base         rss=41.6MB t=0.31s sub=142034
+[2026-11-28T23:59:06]   B1 idastar_fixed      OK       EXACT MATCH  rss=11.2MB t=0.87s sub=876447
+[2026-11-28T23:59:07]   B1 idastar_bisection  OK       EXACT MATCH  rss=11.2MB t=0.63s sub=588246
+[2026-11-28T23:59:08] decim_1646931 faces A=272 B=136 (malhas em 1.2s)
+[2026-11-28T23:59:08]   A1 best_first         OK       base         rss=5.7MB t=0.03s sub=9968
+[2026-11-28T23:59:08]   A1 idastar_fixed      OK       EXACT MATCH  rss=4.6MB t=0.08s sub=56758
+[2026-11-28T23:59:08]   A1 idastar_bisection  OK       EXACT MATCH  rss=4.6MB t=0.06s sub=36643
+[2026-11-28T23:59:08]   B1 best_first         OK       base         rss=5.8MB t=0.03s sub=9968
+[2026-11-28T23:59:08]   B1 idastar_fixed      OK       EXACT MATCH  rss=4.6MB t=0.08s sub=56758
+[2026-11-28T23:59:08]   B1 idastar_bisection  OK       EXACT MATCH  rss=4.6MB t=0.06s sub=36643
+[2026-11-28T23:59:08] tetwild_269801 faces A=492 B=2850 (malhas em 0.0s)
+[2026-11-28T23:59:09]   A1 best_first         OK       base         rss=59.4MB t=0.56s sub=201015
+[2026-11-28T23:59:11]   A1 idastar_fixed      OK       CONVERGED    rss=12.0MB t=2.15s sub=1642537
+[2026-11-28T23:59:12]   A1 idastar_bisection  OK       CONVERGED    rss=11.9MB t=1.32s sub=976003
+[2026-11-28T23:59:13]   B1 best_first         OK       base         rss=59.4MB t=0.56s sub=201015
+[2026-11-28T23:59:15]   B1 idastar_fixed      OK       CONVERGED    rss=12.0MB t=2.16s sub=1642537
+[2026-11-28T23:59:16]   B1 idastar_bisection  OK       CONVERGED    rss=12.0MB t=1.33s sub=976003
+[2026-11-28T23:59:17] decim_1582420 faces A=264 B=132 (malhas em 1.2s)
+[2026-11-28T23:59:17]   A1 best_first         OK       base         rss=0.6MB t=0.01s sub=605
+[2026-11-28T23:59:17]   A1 idastar_fixed      OK       EXACT MATCH  rss=0.5MB t=0.01s sub=4754
+[2026-11-28T23:59:17]   A1 idastar_bisection  OK       EXACT MATCH  rss=0.4MB t=0.01s sub=2481
+[2026-11-28T23:59:17]   B1 best_first         OK       base         rss=0.9MB t=0.01s sub=605
+[2026-11-28T23:59:17]   B1 idastar_fixed      OK       EXACT MATCH  rss=0.9MB t=0.01s sub=4754
+[2026-11-28T23:59:17]   B1 idastar_bisection  OK       EXACT MATCH  rss=0.8MB t=0.01s sub=2481
+[2026-11-28T23:59:18] tetwild_91138 faces A=344 B=1730 (malhas em 0.0s)
+[2026-11-28T23:59:18]   A1 best_first         OK       base         rss=0.4MB t=0.01s sub=344
+[2026-11-28T23:59:18]   A1 idastar_fixed      OK       EXACT MATCH  rss=0.6MB t=0.01s sub=919
+[2026-11-28T23:59:18]   A1 idastar_bisection  OK       EXACT MATCH  rss=0.2MB t=0.01s sub=410
+[2026-11-28T23:59:18]   B1 best_first         OK       base         rss=1.6MB t=0.01s sub=344
+[2026-11-28T23:59:18]   B1 idastar_fixed      OK       EXACT MATCH  rss=0.8MB t=0.01s sub=919
+[2026-11-28T23:59:18]   B1 idastar_bisection  OK       EXACT MATCH  rss=1.1MB t=0.01s sub=410
+[2026-11-28T23:59:19] decim_61418 faces A=532 B=266 (malhas em 1.2s)
+[2026-11-28T23:59:19]   A1 best_first         OK       base         rss=0.4MB t=0.01s sub=459
+[2026-11-28T23:59:19]   A1 idastar_fixed      OK       CONVERGED    rss=0.4MB t=0.01s sub=3211
+[2026-11-28T23:59:19]   A1 idastar_bisection  OK       CONVERGED    rss=0.3MB t=0.01s sub=1493
+[2026-11-28T23:59:19]   B1 best_first         OK       base         rss=0.8MB t=0.01s sub=459
+[2026-11-28T23:59:19]   B1 idastar_fixed      OK       CONVERGED    rss=0.8MB t=0.01s sub=3211
+[2026-11-28T23:59:19]   B1 idastar_bisection  OK       CONVERGED    rss=0.9MB t=0.01s sub=1493
+[2026-11-28T23:59:19] tetwild_37865 faces A=60 B=1506 (malhas em 0.0s)
+[2026-11-28T23:59:19]   A1 best_first         OK       base         rss=82.7MB t=0.58s sub=267835
+[2026-11-28T23:59:21]   A1 idastar_fixed      OK       EXACT MATCH  rss=5.4MB t=2.03s sub=1560778
+[2026-11-28T23:59:23]   A1 idastar_bisection  OK       EXACT MATCH  rss=5.3MB t=1.43s sub=1117628
+[2026-11-28T23:59:23]   B1 best_first         OK       base         rss=82.6MB t=0.59s sub=267835
+[2026-11-28T23:59:26]   B1 idastar_fixed      OK       EXACT MATCH  rss=5.3MB t=2.05s sub=1560778
+[2026-11-28T23:59:27]   B1 idastar_bisection  OK       EXACT MATCH  rss=5.3MB t=1.43s sub=1117628
+[2026-11-28T23:59:28] decim_471983 faces A=56 B=28 (malhas em 1.2s)
+[2026-11-28T23:59:28]   A1 best_first         OK       base         rss=0.6MB t=0.01s sub=8
+[2026-11-28T23:59:28]   A1 idastar_fixed      OK       EXACT MATCH  rss=0.3MB t=0.01s sub=21
+[2026-11-28T23:59:28]   A1 idastar_bisection  OK       EXACT MATCH  rss=0.2MB t=0.01s sub=20
+[2026-11-28T23:59:28]   B1 best_first         OK       base         rss=0.8MB t=0.01s sub=8
+[2026-11-28T23:59:28]   B1 idastar_fixed      OK       EXACT MATCH  rss=0.8MB t=0.01s sub=21
+[2026-11-28T23:59:28]   B1 idastar_bisection  OK       EXACT MATCH  rss=0.8MB t=0.01s sub=20
+[2026-11-28T23:59:28] tetwild_50113 faces A=46 B=1146 (malhas em 0.0s)
+[2026-11-28T23:59:29]   A1 best_first         OK       base         rss=64.0MB t=0.48s sub=214494
+[2026-11-28T23:59:30]   A1 idastar_fixed      OK       EXACT MATCH  rss=5.0MB t=1.62s sub=1215928
+[2026-11-28T23:59:31]   A1 idastar_bisection  OK       EXACT MATCH  rss=5.0MB t=0.97s sub=733497
+[2026-11-28T23:59:32]   B1 best_first         OK       base         rss=64.0MB t=0.48s sub=214494
+[2026-11-28T23:59:33]   B1 idastar_fixed      OK       EXACT MATCH  rss=5.0MB t=1.61s sub=1215928
+[2026-11-28T23:59:34]   B1 idastar_bisection  OK       EXACT MATCH  rss=5.0MB t=0.97s sub=733497
+[2026-11-28T23:59:35] decim_1452674 faces A=232 B=116 (malhas em 1.2s)
+[2026-11-28T23:59:36]   A1 best_first         OK       base         rss=0.4MB t=0.01s sub=860
+[2026-11-28T23:59:36]   A1 idastar_fixed      OK       EXACT MATCH  rss=0.4MB t=0.01s sub=9692
+[2026-11-28T23:59:36]   A1 idastar_bisection  OK       EXACT MATCH  rss=0.4MB t=0.01s sub=5518
+[2026-11-28T23:59:36]   B1 best_first         OK       base         rss=0.8MB t=0.01s sub=860
+[2026-11-28T23:59:36]   B1 idastar_fixed      OK       EXACT MATCH  rss=0.8MB t=0.01s sub=9692
+[2026-11-28T23:59:36]   B1 idastar_bisection  OK       EXACT MATCH  rss=0.8MB t=0.01s sub=5518
+[2026-11-28T23:59:36] tetwild_69951 faces A=224 B=1048 (malhas em 0.0s)
+[2026-11-28T23:59:36]   A1 best_first         OK       base         rss=79.5MB t=0.67s sub=284465
+[2026-11-28T23:59:38]   A1 idastar_fixed      OK       EXACT MATCH  rss=7.1MB t=2.23s sub=1668410
+[2026-11-28T23:59:40]   A1 idastar_bisection  OK       EXACT MATCH  rss=7.1MB t=1.35s sub=996135
+[2026-11-28T23:59:40]   B1 best_first         OK       base         rss=79.6MB t=0.67s sub=284465
+[2026-11-28T23:59:43]   B1 idastar_fixed      OK       EXACT MATCH  rss=7.1MB t=2.24s sub=1668410
+[2026-11-28T23:59:44]   B1 idastar_bisection  OK       EXACT MATCH  rss=7.1MB t=1.34s sub=996135
+[2026-11-28T23:59:45] decim_120789 faces A=136 B=68 (malhas em 1.2s)
+[2026-11-28T23:59:45]   A1 best_first         OK       base         rss=0.4MB t=0.01s sub=2949
+[2026-11-28T23:59:45]   A1 idastar_fixed      OK       EXACT MATCH  rss=3.9MB t=0.02s sub=17709
+[2026-11-28T23:59:45]   A1 idastar_bisection  OK       EXACT MATCH  rss=3.9MB t=0.02s sub=10675
+[2026-11-28T23:59:45]   B1 best_first         OK       base         rss=1.5MB t=0.01s sub=2949
+[2026-11-28T23:59:45]   B1 idastar_fixed      OK       EXACT MATCH  rss=3.9MB t=0.02s sub=17709
+[2026-11-28T23:59:45]   B1 idastar_bisection  OK       EXACT MATCH  rss=3.9MB t=0.02s sub=10675
