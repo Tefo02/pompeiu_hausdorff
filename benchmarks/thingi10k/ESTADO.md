@@ -1,11 +1,11 @@
 # Estado da bateria Thingi10K
 
-- Atualizado: 2026-11-29T01:31:29
+- Atualizado: 2026-11-29T01:41:59
 - Fase atual: **2 - amostra principal**
-- Pares com alguma execução: 1000; pares com as 6 execuções (A+B, rep 1): 950
-- Linhas no CSV: 5850
-- Último commit: eaf73ba chore(bench): checkpoint fase 2 thingi10k (900 pares)
-- Espaço livre: 34.1 GB
+- Pares com alguma execução: 1050; pares com as 6 execuções (A+B, rep 1): 1000
+- Linhas no CSV: 6150
+- Último commit: f710deb chore(bench): checkpoint fase 2 thingi10k (950 pares)
+- Espaço livre: 34.0 GB
 - Retomar (a partir de `/home/matheus/dev/if/cg/pesquisa/pompeiu_hausdorff-thingi`):
 
 ```
@@ -13,7 +13,7 @@ cd /home/matheus/dev/if/cg/pesquisa/pompeiu_hausdorff-thingi
 nohup setsid .venv/bin/python benchmarks/thingi10k/bench.py retomar >> benchmarks/thingi10k/log.txt 2>&1 &
 ```
 
-Fase 2: 950/2000 pares processados
+Fase 2: 1000/2000 pares processados
 <!--ESTIMATIVA-->
 ## Estimativa (a partir do piloto)
 
