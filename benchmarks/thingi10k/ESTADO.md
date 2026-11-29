@@ -4,7 +4,7 @@
 - Fase atual: **1 - piloto**
 - Pares com alguma execução: 200; pares com as 6 execuções (A+B, rep 1): 0
 - Linhas no CSV: 600
-- Último commit: 98022b4 chore(bench): checkpoint piloto thingi10k (100 pares)
+- Último commit: 51296cd chore(bench): checkpoint piloto thingi10k (150 pares)
 - Espaço livre: 34.3 GB
 - Retomar (a partir de `/home/matheus/dev/if/cg/pesquisa/pompeiu_hausdorff-thingi`):
 
@@ -13,7 +13,7 @@ cd /home/matheus/dev/if/cg/pesquisa/pompeiu_hausdorff-thingi
 nohup setsid .venv/bin/python benchmarks/thingi10k/bench.py retomar >> benchmarks/thingi10k/log.txt 2>&1 &
 ```
 
-Piloto: 150/200 pares
+Piloto: 200/200 pares
 <!--ESTIMATIVA-->
 ## Estimativa (a partir do piloto)
 
