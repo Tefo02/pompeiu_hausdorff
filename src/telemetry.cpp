@@ -35,6 +35,11 @@ const ExecutionTelemetry& get_last_execution()
     return g_last_execution;
 }
 
+void record_ida_iterations(uint64_t iterations)
+{
+    g_last_execution.ida_iterations = iterations;
+}
+
 void reset_telemetry()
 {
     g_last_execution = ExecutionTelemetry{};

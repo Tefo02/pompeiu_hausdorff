@@ -637,6 +637,7 @@ void IDAStarEngine::search()
     bound_time_ms_ = 1000.0 * (end_time - start_time);
 
     phd::telemetry::record_search_metrics(subdivided_faces, search_bound_stats);
+    phd::telemetry::record_ida_iterations(iterations_);
 }
 
 double IDAStarEngine::get_lower_bound() const

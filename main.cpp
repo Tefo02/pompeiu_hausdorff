@@ -122,6 +122,7 @@ int main(int argc, char *argv[])
       cout << "bvh_time(ms)=" << ph.time_taken_bvh << endl;
       cout << "bound_time(ms)=" << ph.time_taken_bounds << endl;
       cout << "subdivided_faces=" << telemetry.subdivided_faces << endl;
+      cout << "ida_iterations=" << telemetry.ida_iterations << endl;
       cout << "u0_calls=" << telemetry.bound_stats.u0_calls << endl;
       cout << "u1_calls=" << telemetry.bound_stats.u1_calls << endl;
       cout << "u2_calls=" << telemetry.bound_stats.u2_calls << endl;
