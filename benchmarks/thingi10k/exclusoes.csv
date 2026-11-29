@@ -1,0 +1,20 @@
+benchmark,par_id,etapa,motivo,timestamp
+tetwild,80609,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:23
+tetwild,124708,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:23
+tetwild,95412,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:23
+tetwild,95420,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:23
+tetwild,96574,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:23
+tetwild,95425,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:23
+tetwild,99943,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:23
+tetwild,49867,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:23
+tetwild,40607,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:23
+tetwild,1230687,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:24
+tetwild,188019,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:24
+tetwild,73178,validacao,"faces não triangulares (shape (282040, 4)) / malha mista",2026-11-28T22:45:25
+tetwild,901214,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:26
+tetwild,76540,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:30
+tetwild,63788,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:30
+tetwild,133582,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:31
+tetwild,51354,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:32
+tetwild,901213,validacao,B tetwild: vértices inválidos,2026-11-28T22:45:33
+decim,59340,validacao,"faces não triangulares (shape (393216, 4)) / malha mista",2026-11-28T22:45:40
