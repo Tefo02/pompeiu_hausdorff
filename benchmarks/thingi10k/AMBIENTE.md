@@ -59,9 +59,9 @@ Mem:            15Gi       3,0Gi       4,6Gi        42Mi       8,2Gi        12Gi
 Swap:          4,0Gi          0B       4,0Gi
 ```
 
-## `uname -a`
+## `uname -srvmo`
 ```
-Linux matheus-H610M-HVS-M-2-R2-0 7.0.0-44-generic #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 x86_64 x86_64 x86_64 GNU/Linux
+Linux 7.0.0-44-generic #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 x86_64 GNU/Linux
 ```
 
 ## `lsb_release -a`
