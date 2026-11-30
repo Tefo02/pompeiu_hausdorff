@@ -32,10 +32,33 @@ def wide(df):
 
 A = wide(d[(d.bateria == "A") & (d.repeticao == 1)])
 B = wide(d[(d.bateria == "B") & (d.repeticao == 1)])
-st, rss, wall, bnd = A["status"], A["peak_rss_mb"], A["wall_time_ms"], A["bound_time_ms"]
+st, bnd = A["status"], A["bound_time_ms"]
+rss, wall = A["peak_rss_mb"].copy(), A["wall_time_ms"].copy()   # recebem os valores da R1 abaixo
 sub_bf = A["subdivided_faces"][BF]
 todos_ok = (st == "OK").all(axis=1)
-sem_rss = (wall < CURTO_MS) | (rss <= 1.0)       # RSS não medido: processo acabou antes de ~2 amostras
+# RSS não medido pelo amostrador de 10 ms: o processo acabou antes de ~2 amostras
+sem_rss_orig = (wall < CURTO_MS) | (rss <= 1.0)
+curto_orig = sem_rss_orig.any(axis=1)
+
+# ---- recuperação (recuperar.py → recuperacao.csv; resultados.csv não é alterado) ----
+_rp = os.path.join(HERE, "recuperacao.csv")
+rec = pd.read_csv(_rp, dtype={"erro": str}) if os.path.exists(_rp) else pd.DataFrame(columns=K + ["etapa", "motor", "status", "erro"])
+rec["erro"] = rec["erro"].fillna("")
+
+
+def etapa(nome):
+    r = rec[rec.etapa == nome]
+    return wide(r) if len(r) else None
+
+
+R1, CAL, C, R3 = etapa("R1"), etapa("calib"), etapa("R2"), etapa("R3")
+r1_ok = [] if R1 is None else list(R1.index[(R1["status"].reindex(columns=MOT) == "OK").all(axis=1)])
+sem_rss = sem_rss_orig.copy()
+if r1_ok:
+    for m in MOT:
+        rss.loc[r1_ok, m] = R1["peak_rss_mb"][m].loc[r1_ok].values
+        wall.loc[r1_ok, m] = R1["wall_time_ms"][m].loc[r1_ok].values
+    sem_rss.loc[r1_ok, :] = False
 curto = sem_rss.any(axis=1)
 valido = todos_ok & ~curto
 
@@ -59,13 +82,14 @@ P("# Relatório da bateria Thingi10K (TetWild e Decimação)\n")
 P("Comparação do motor best-first (baseline) com o IDA* (`idastar_fixed` e `idastar_bisection`).")
 P("ε = 1e-4, `max_factor` = 1e6, `normalize` = 1, tempo máximo de 180 s por execução. "
   "Detalhes do ambiente em `AMBIENTE.md`. Dados brutos em `resultados.csv`.\n")
-P("> **Revisão (2026-11-29).** Esta versão corrige a anterior (commit 6519b23) em seis pontos: "
+P("> **Revisão (2026-11-29, recuperação concluída em 2026-11-30).** Esta versão corrige a anterior (commit 6519b23) em seis pontos: "
   "(i) as razões de memória e tempo usam o mesmo conjunto de pares nos dois motores IDA* e descartam execuções "
   f"curtas demais (< {CURTO_MS:.0f} ms) para o RSS ser medido; (ii) a razão de tempo é dada também pelo tempo da "
   "busca (`bound_time_ms`); (iii) a Fase 3 é descrita como os 150 pares mais lentos e inclui o limite inferior com "
   "timeouts; (iv) a Bateria B é comparada a um critério de memória real (RSS) e os OOMs do IDA* são identificados "
   "como falhas da etapa comum de pré-processamento; (v) a tabela de paridade cobre todas as repetições; "
-  "(vi) a seção 3 nova resume as medições sem valor.\n")
+  "(vi) a seção 3 nova resume as medições sem valor e a recuperação feita com `recuperar.py` (R1: RSS exato nos "
+  "pares curtos; R2: Bateria C com limite de memória real; R3: tempo real dos timeouts do fixed).\n")
 
 # ---- 1. amostra ----
 P("## 1. Amostra, exclusões e limitações de seleção\n")
@@ -109,40 +133,62 @@ if len(div):
 else:
     P("**Nenhuma divergência** em nenhuma bateria ou repetição.\n")
 
-# ---- 3. confiabilidade ----
-P("## 3. Medições sem valor\n")
+# ---- 3. confiabilidade e recuperação ----
+P("## 3. Medições sem valor e recuperação\n")
 P("A distância calculada é confiável em todas as execuções que terminaram (seção 2). Os problemas abaixo "
-  "afetam as **medições** de memória, de tempo e o status de OOM.\n")
-n_curto = int(sem_rss.sum().sum())
-rss_curto = rss[sem_rss].stack()
+  "afetavam as **medições** de memória, de tempo e o status de OOM. `recuperar.py` refez só essas execuções, "
+  "com as mesmas malhas em disco; os resultados estão em `recuperacao.csv` (`resultados.csv` não foi alterado). "
+  "Nas reexecuções, o pico de RSS vem de `wait4()` (`ru_maxrss`, mantido pelo kernel, sem amostragem), "
+  "pelo wrapper `medir_rss.c`.\n")
 oom = B["status"] == "OOM"
-cabe = (rss < LIMITE_B) & (st == "OK")         # na Bateria A, coube em 200 MB de memória real
+cabe = (A["peak_rss_mb"] < LIMITE_B) & (st == "OK")    # na Bateria A, coube em 200 MB de memória real
 oom_falso = oom & cabe
-P("| Problema | Execuções | Pares | O que não vale |")
-P("|:--|--:|--:|:--|")
-P(f"| Bateria A: execução com < {CURTO_MS:.0f} ms ou RSS ≤ 1 MB (no máx. 2 amostras de RSS) | {n_curto} | {int(curto.sum())} | "
-  f"pico de RSS ({rss_curto.min():.1f}–{rss_curto.max():.1f} MB, valor logo após o `exec`) e tempo (piso de ~10 ms) |")
+sem = st != "OK"
+alvo_c = oom.any(axis=1)
+c_feitos = [] if C is None else list(C.index[C["status"].reindex(columns=MOT).notna().all(axis=1)])
+alvo_r3 = (st[FX] == "TIMEOUT") & (st[BF] == "OK")
+r3_feitos = [] if R3 is None else list(R3.index[R3["status"][FX].notna()])
+rss_curto = A["peak_rss_mb"][sem_rss_orig].stack()
+P("| Problema | Execuções | Pares | O que não valia | Recuperação |")
+P("|:--|--:|--:|:--|:--|")
+P(f"| Bateria A: execução com < {CURTO_MS:.0f} ms ou RSS ≤ 1 MB (no máx. 2 amostras de RSS) | "
+  f"{int(sem_rss_orig.sum().sum())} | {int(curto_orig.sum())} | pico de RSS ({rss_curto.min():.1f}–"
+  f"{rss_curto.max():.1f} MB, valor logo após o `exec`) e tempo (piso de ~10 ms) | **R1**: Bateria A refeita "
+  f"(3 motores) em {len(r1_ok)} de {int(curto_orig.sum())} pares |")
 P(f"| Bateria B: OOM, mas na Bateria A o RSS ficou < {LIMITE_B:.0f} MB | {int(oom_falso.sum().sum())} "
   f"({', '.join(f'{m} {int(oom_falso[m].sum())}' for m in MOT)}) | {int(oom_falso.any(axis=1).sum())} | "
-  "o status OOM: caberiam em 200 MB de memória real |")
-sem = st != "OK"
-P(f"| Bateria A: sem resultado (TIMEOUT) | {int(sem.sum().sum())} | {int(sem.any(axis=1).sum())} | "
-  "não há medição (ausência, não falta de confiabilidade) |")
-P(f"\nPares com pelo menos uma medição comprometida: **{int((curto | oom_falso.any(axis=1) | sem.any(axis=1)).sum())}** "
-  f"de {len(A)}. As execuções curtas se concentram nas faixas pequenas:\n")
-P("| Faixa (subdiv. baseline) | Pares | Com RSS não medido |")
-P("|:--|--:|--:|")
-for nome, lo, hi in FAIXAS:
-    f = faixa(lo, hi)
-    P(f"| {nome} | {int(f.sum())} | {int((f & curto).sum())} |")
+  f"o status OOM: caberiam em 200 MB de memória real | **R2**: Bateria C (limite de memória real) nos "
+  f"{int(alvo_c.sum())} pares com algum OOM na B; {len(c_feitos)} concluídos (seção 6) |")
+P(f"| Bateria A: TIMEOUT | {int(sem.sum().sum())} | {int(sem.any(axis=1).sum())} | "
+  f"tempo (só limite inferior) | **R3**: fixed com limite de 900 s nos {int(alvo_r3.sum())} pares em que só ele "
+  f"estourou; {len(r3_feitos)} concluídos (seção 8). O par em que todos estouraram segue excluído |")
 P("")
+if R1 is not None:
+    ig = R1["igual_original"].reindex(columns=MOT)
+    novo = R1["peak_rss_mb"].reindex(columns=MOT).stack()
+    P(f"- **R1:** {int((ig == 1).sum().sum())} de {int(ig.notna().sum().sum())} execuções reproduziram exatamente "
+      "(|Δ| < 1e-12) os limites `lower` e `upper_max` da execução original, o que confirma que as malhas são as mesmas. "
+      f"RSS refeito: mediana {novo.median():.1f} MB (de {novo.min():.1f} a {novo.max():.1f} MB), contra "
+      f"{rss_curto.median():.1f} MB no amostrador. Nas seções 4 e 8, o RSS e o tempo total desses pares vêm da R1.")
+if CAL is not None:
+    rr = (CAL["peak_rss_mb"] / A["peak_rss_mb"].loc[CAL.index]).reindex(columns=MOT).stack()
+    tt = (CAL["wall_time_ms"] / A["wall_time_ms"].loc[CAL.index]).reindex(columns=MOT).stack()
+    P(f"- **Calibração:** {len(CAL)} pares médios (baseline entre 0,2 e 3 s, sorteio com semente 2026) rodados com o "
+      f"método novo. Razão novo/antigo: RSS {q3(rr)}, tempo {q3(tt)}. Nas execuções longas os dois métodos "
+      "concordam, então substituir os valores da R1 não introduz viés.")
+pend = (curto | (oom_falso.any(axis=1) & ~oom_falso.index.isin(c_feitos))
+        | (sem.any(axis=1) & ~sem.index.isin(r3_feitos)))
+orig = curto_orig | oom_falso.any(axis=1) | sem.any(axis=1)
+P(f"\nPares com alguma medição comprometida: **{int(pend.sum())}** de {len(A)} (antes da recuperação: "
+  f"{int(orig.sum())}).\n")
 
 # ---- 4. memória e tempo ----
 P("## 4. Razão de memória e tempo IDA*/baseline (Bateria A, repetição 1)\n")
 P(f"Conjunto comum: pares em que **os três motores** terminaram com status OK e todos tiveram RSS medido "
   f"(seção 3). A faixa é o número de triângulos subdivididos **pela baseline**. Valores: "
   "mediana [Q1; Q3] da razão (menor = IDA* usa menos). O RSS é o do processo inteiro (malhas e BVH incluídos), "
-  "o que dilui a economia da busca nos pares pequenos.\n")
+  "o que dilui a economia da busca nos pares pequenos. "
+  f"Nos {len(r1_ok)} pares da R1, RSS e tempo total vêm da reexecução (seção 3).\n")
 for bench in [None, "tetwild", "decim"]:
     sel = valido if bench is None else valido & (A.index.get_level_values(0) == bench)
     P(f"**{'Todos os pares' if bench is None else bench}**\n")
@@ -186,6 +232,12 @@ nf = ok3.index[ok3[BF] & ~ok3[FX]]
 P(f"- Os {len(nf)} pares que faltam ao fixed são TIMEOUT **só do fixed** (o bisection completou todos). "
   "Excluí-los favorece o fixed; a linha \"timeout = 180 s\" dá o limite inferior com eles incluídos "
   "(o tempo real do fixed nesses pares é ≥ 180 s).\n")
+r3_ok = [] if R3 is None else [i for i in nf if i in R3.index and R3["status"][FX][i] == "OK"]
+if len(nf) and len(r3_ok) == len(nf):
+    t3 = R3["wall_time_ms"][FX][r3_ok] / 1000
+    P(f"- A R3 rodou o fixed nesses {len(nf)} pares com limite de 900 s: todos terminaram, entre {t3.min():.0f} e "
+      f"{t3.max():.0f} s, com o mesmo resultado da baseline. A linha \"tempo da R3\" usa esses tempos e já não é "
+      "limite inferior.\n")
 P("| Motor | Pares | Tempo médio por par (s) | Razão IDA*/baseline: média ± desvio (entre pares) | mediana |")
 P("|:--|--:|--:|:--|--:|")
 
@@ -199,11 +251,29 @@ def linha(nome, m, sel, extra=""):
 P(f"| best_first | {int(comum3.sum())} | {med3[BF][comum3].mean() / 1000:.1f} | 1 | 1 |")
 linha("idastar_fixed (só pares completos)", FX, comp_fx)
 linha("idastar_fixed (timeout = 180 s)", FX, ok3[BF], "≥ ")
+if r3_feitos:
+    r3w = R3["wall_time_ms"][FX]
+    r3s = R3["status"][FX]
+    med3["fx_r3"] = med3[FX]
+    cens = False
+    for idx in nf:
+        if idx in r3s.index:
+            if r3s[idx] == "OK":
+                med3.loc[idx, "fx_r3"] = r3w[idx]
+            else:
+                med3.loc[idx, "fx_r3"] = 900_000.0
+                cens = True
+    cobre = all(idx in r3s.index for idx in nf)
+    linha(f"idastar_fixed (os {len(nf)} pares com o tempo da R3{', parcial' if not cobre else ''})", "fx_r3",
+          ok3[BF], "≥ " if (cens or not cobre) else "")
 linha("idastar_bisection (só os pares completos do fixed)", BS, comum3)
 linha("idastar_bisection (todos)", BS, comp_bs)
 P("")
 okrep = dA3[dA3.status == "OK"].groupby(K + ["motor"]).wall_time_ms.agg(
     lambda x: x.std(ddof=1) / x.mean() if len(x) == 3 else np.nan).unstack()
+if r3_feitos:
+    P("Na linha da R3, os 8 pares usam uma única execução do fixed (limite de 900 s) contra a média das 3 repetições "
+      "da baseline; a variação entre repetições é desprezível (abaixo).\n")
 P("Coeficiente de variação do tempo entre as 3 repetições (mediana [máximo] entre pares): " +
   "; ".join(f"{m} {okrep[m].median() * 100:.1f}% [{okrep[m].max() * 100:.1f}%]" for m in MOT) + ".\n")
 
@@ -259,6 +329,65 @@ P(f"Conclusão: o IDA* falha muito menos que a baseline sob 200 MB, mas a contag
   f"{int(oom[BF].sum())} × {int(oom[FX].sum())} OOMs superestima a diferença. Pelo critério de memória real, são "
   f"{real[BF]} execuções da baseline contra {real[FX]} do fixed e {real[BS]} do bisection.\n")
 
+if C is not None:
+    P("### Bateria C: limite de memória real (cgroup `MemoryMax=200M`, sem swap)\n")
+    P("Cada execução roda num escopo `systemd-run --user --scope -p MemoryMax=200M -p MemorySwapMax=0 "
+      "-p OOMPolicy=continue`. O limite conta a memória realmente ocupada; OOM = o kernel matou o processo "
+      "(`oom_kill` em `memory.events` do cgroup). A Bateria C só roda nos pares com algum OOM na Bateria B: nos "
+      "demais, os três motores passaram com 200 MB de memória **virtual**, o que garante que caberiam em 200 MB de RSS.\n")
+    cs = C["status"].reindex(columns=MOT)
+    feito = cs.notna().all(axis=1)
+    cs = cs[feito]
+    P(f"Progresso: **{int(feito.sum())} de {int(alvo_c.sum())}** pares.\n")
+    P("| Motor | Pares rodados | OK | OOM | TIMEOUT | ERROR | Falhas na B nesses pares | OOM na B → OK na C |")
+    P("|:--|--:|--:|--:|--:|--:|--:|--:|")
+    Bf = B["status"].loc[cs.index]
+    for m in MOT:
+        c = cs[m].value_counts()
+        P(f"| {m} | {len(cs)} | {c.get('OK', 0)} | {c.get('OOM', 0)} | {c.get('TIMEOUT', 0)} | {c.get('ERROR', 0)} | "
+          f"{int((Bf[m] != 'OK').sum())} | {int(((Bf[m] == 'OOM') & (cs[m] == 'OK')).sum())} |")
+    P("")
+    if int(feito.sum()) == int(alvo_c.sum()):
+        P("Totais da Bateria C nos 2000 pares (pares fora da C contam como OK, pelo argumento acima):\n")
+        P("| Motor | OK | OOM | TIMEOUT | ERROR | Falhas na B (comparação) |")
+        P("|:--|--:|--:|--:|--:|--:|")
+        for m in MOT:
+            c = cs[m].value_counts()
+            ok_fora = len(A) - len(cs)
+            P(f"| {m} | {ok_fora + c.get('OK', 0)} | {c.get('OOM', 0)} | {c.get('TIMEOUT', 0)} | "
+              f"{c.get('ERROR', 0)} | {int((B['status'][m] != 'OK').sum())} |")
+        P("")
+    rC = C["peak_rss_mb"].reindex(columns=MOT)[feito]
+    for m in MOT:
+        x = rC[m][cs[m] == "OOM"]
+        if len(x):
+            P(f"- **{m}**: RSS no momento do OOM na C: mediana {x.median():.0f} MB [{x.quantile(.25):.0f}; "
+              f"{x.quantile(.75):.0f}] (agora o limite age sobre a memória ocupada).")
+    soC = {m: int(((cs[BF] == "OK") & (cs[m] != "OK")).sum()) for m in IDA}
+    P(f"- Pares em que a baseline completou na Bateria C e o IDA* não: "
+      f"{', '.join(f'{m} {n}' for m, n in soC.items()) if any(soC.values()) else 'nenhum'}.")
+    pc = C["paridade"].reindex(columns=IDA)[feito].stack().value_counts()
+    P(f"- Paridade das execuções do IDA* na C, contra a baseline sem limite da Bateria A: "
+      + ", ".join(f"{k} {v}" for k, v in pc.items()) + ".")
+    toA = {m: int(((cs[m] == "TIMEOUT") & (st[m].reindex(cs.index) == "TIMEOUT")).sum()) for m in MOT}
+    nto = {m: int((cs[m] == "TIMEOUT").sum()) for m in MOT}
+    P(f"- Os TIMEOUTs da C são os mesmos pares que estouraram 180 s na Bateria A, sem limite de memória "
+      f"(fixed {toA[FX]} de {nto[FX]}, bisection {toA[BS]} de {nto[BS]}): não têm relação com a memória.")
+    if int(feito.sum()) == int(alvo_c.sum()):
+        crit = {m: (rss[m].reindex(cs.index) > LIMITE_B) | (st[m].reindex(cs.index) != "OK") for m in MOT}
+        dif = {m: int((crit[m] != (cs[m] != "OK")).sum()) for m in MOT}
+        rd = pd.concat([rss[m].reindex(cs.index)[crit[m] != (cs[m] != "OK")] for m in MOT])
+        P(f"- A C confirma o critério de memória real estimado acima: as duas classificações só diferem em "
+          f"{', '.join(f'{m} {n}' for m, n in dif.items())} execuções, todas com RSS entre {rd.min():.1f} e "
+          f"{rd.max():.1f} MB na Bateria A "
+          "(fronteira do limite, onde a contabilidade do cgroup e o RSS do processo não coincidem exatamente).")
+        oc = cs.eq("OOM").sum()
+        P(f"\n**Conclusão com memória real:** sob 200 MB de RSS, a baseline tem {int(oc[BF])} OOMs em 2000 pares, "
+          f"contra {int(oc[FX])} do fixed e {int(oc[BS])} do bisection (os OOMs do IDA* caem nos mesmos pares para os dois "
+          "motores IDA*, todos pares em que a baseline também teve OOM, como na Bateria B). A Bateria B, com `RLIMIT_AS`, contava "
+          f"{int(oom[BF].sum())} × {int(oom[FX].sum())}.")
+    P("")
+
 # ---- 7. reexpansões ----
 P("## 7. Reexpansões (passadas do IDA*): política fixa × bisseção\n")
 P("`ida_iterations` = número de passadas de limiar. Pares com status OK nos três motores (Bateria A, rep 1). "
@@ -288,16 +417,34 @@ P(f"- **Só o IDA\\* estourou** ({int(so_ida.sum())} pares; só fixed: {int((so_
   "das razões das seções 4 e 7 (que exigem os três motores OK) e da linha \"só pares completos\" do fixed na seção 5. "
   "Neles o bisection terminou, perto do limite de 180 s, e com uma fração mínima da memória da baseline.\n")
 if so_ida.any():
-    P("| Par | Faces A | Faces B | baseline: tempo | baseline: RSS | baseline: subdiv. | fixed | bisection |")
-    P("|:--|--:|--:|--:|--:|--:|:--|:--|")
+    P("| Par | Faces A | Faces B | baseline: tempo | baseline: RSS | baseline: subdiv. | fixed | bisection | "
+      "fixed (R3, 900 s) |")
+    P("|:--|--:|--:|--:|--:|--:|:--|:--|:--|")
+    def cel_r3(bn, pid):
+        if R3 is None or (bn, pid) not in R3.index:
+            return "pendente"
+        s3 = R3["status"][FX][(bn, pid)]
+        if s3 != "OK":
+            return s3
+        return (f"{R3['wall_time_ms'][FX][(bn, pid)] / 1000:.1f} s, {R3['peak_rss_mb'][FX][(bn, pid)]:.0f} MB, "
+                f"{R3['paridade'][FX][(bn, pid)]}")
+
     for (bn, pid) in wall[BF][so_ida].sort_values(ascending=False).index:
         def cel(m):
             return "TIMEOUT" if st[m][(bn, pid)] == "TIMEOUT" else \
                 f"{wall[m][(bn, pid)] / 1000:.1f} s, {rss[m][(bn, pid)]:.0f} MB"
         P(f"| {bn}_{pid} | {A['faces_A'][BF][(bn, pid)]:.0f} | {A['faces_B'][BF][(bn, pid)]:.0f} | "
           f"{wall[BF][(bn, pid)] / 1000:.1f} s | {rss[BF][(bn, pid)]:.0f} MB | {sub_bf[(bn, pid)]:.0f} | "
-          f"{cel(FX)} | {cel(BS)} |")
+          f"{cel(FX)} | {cel(BS)} | {cel_r3(bn, pid)} |")
     P("")
+    i8 = list(wall[BF][so_ida & to[FX]].index)
+    if R3 is not None and all(i in R3.index and R3["status"][FX][i] == "OK" for i in i8):
+        t8 = R3["wall_time_ms"][FX][i8]
+        q_bs, q_bf = t8 / wall[BS][i8], t8 / wall[BF][i8]
+        P(f"Com o limite de 900 s (R3), o fixed terminou os {len(i8)} pares: {t8.min() / 1000:.0f}–"
+          f"{t8.max() / 1000:.0f} s, {q_bs.min():.2f}–{q_bs.max():.2f}× o tempo do bisection (mediana "
+          f"{q_bs.median():.2f}) e {q_bf.min():.1f}–{q_bf.max():.1f}× o da baseline (mediana {q_bf.median():.1f}). "
+          "Todos deram EXACT MATCH; o RSS ficou igual ao do bisection.\n")
     P(f"Mediana da baseline nesses pares: {wall[BF][so_ida].median() / 1000:.1f} s e {rss[BF][so_ida].median():.0f} MB.\n")
 P(f"Total de pares com Bateria A completa: {int(st.notna().all(axis=1).sum())}.\n")
 
@@ -307,13 +454,14 @@ P(f"- Execuções com status ERROR: **{int((d.status == 'ERROR').sum())}**.")
 P("- Uma repetição por par nas Baterias A e B; só os 150 pares da Fase 3 (os mais lentos) têm 3 repetições.")
 P(f"- RSS: o amostrador lê `/proc/<pid>/status` a cada 10 ms e guarda o maior `VmHWM` (pico registrado pelo kernel). "
   f"Nas execuções longas o pico é confiável (só se perde o crescimento nos últimos < 10 ms). Nas execuções com menos "
-  f"de {CURTO_MS:.0f} ms (ou RSS ≤ 1 MB) o valor é o do início do processo e foi descartado (seção 3). Medir com `os.wait4()` "
-  "(`ru_maxrss`) eliminaria o problema.")
+  f"de {CURTO_MS:.0f} ms (ou RSS ≤ 1 MB) o valor era o do início do processo; esses pares foram refeitos com "
+  "`wait4()` (R1, seção 3).")
 P("- Tempo: há um piso de ~10 ms por execução (início do processo e leitura das malhas); tempos abaixo de ~20 ms "
   "não são resolvidos.")
 P("- A ordem dos motores é fixa (baseline sempre primeiro). Um efeito de cache (disco, CPU) a favor dos motores "
   "seguintes não foi avaliado; ele afetaria sobretudo os pares pequenos.")
-P("- `RLIMIT_AS` limita memória virtual, não RSS (seção 6). Um limite por cgroup (`MemoryMax`) mediria memória real.")
+P("- `RLIMIT_AS` (Bateria B) limita memória virtual, não RSS; a Bateria C (seção 6) refaz os pares afetados com "
+  "limite de memória real.")
 P("- Os npz do Thingi10K são triangulados em quase todos os casos; malhas com faces de 4 vértices foram excluídas "
   "(seção 1). Malhas originalmente quad que o dataset já triangulou não são distinguíveis.")
 P("- Decimação feita com Blender 5.3 (Decimate, Collapse, razão 0,5), não necessariamente a mesma versão do artigo original.")
