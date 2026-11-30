@@ -1,7 +1,7 @@
 # Relatório da bateria Thingi10K (TetWild e Decimação)
 
 Comparação do motor best-first (baseline) com o IDA* (`idastar_fixed` e `idastar_bisection`).
-ε = 1e-4, `max_factor` = 1e6, `normalize` = 1, tempo máximo de 180 s por execução. Detalhes do ambiente em `AMBIENTE.md`. Dados brutos em `resultados.csv`.
+ε = 1e-4, `max_factor` = 1e6, `normalize` = 1, tempo máximo de 180 s por execução. Método em `METODOLOGIA.md`; detalhes do ambiente em `AMBIENTE.md`. Dados brutos em `resultados.csv`.
 
 > **Revisão (2026-11-29, recuperação concluída em 2026-11-30).** Esta versão corrige a anterior (commit 6519b23) em seis pontos: (i) as razões de memória e tempo usam o mesmo conjunto de pares nos dois motores IDA* e descartam execuções curtas demais (< 20 ms) para o RSS ser medido; (ii) a razão de tempo é dada também pelo tempo da busca (`bound_time_ms`); (iii) a Fase 3 é descrita como os 150 pares mais lentos e inclui o limite inferior com timeouts; (iv) a Bateria B é comparada a um critério de memória real (RSS) e os OOMs do IDA* são identificados como falhas da etapa comum de pré-processamento; (v) a tabela de paridade cobre todas as repetições; (vi) a seção 3 nova resume as medições sem valor e a recuperação feita com `recuperar.py` (R1: RSS exato nos pares curtos; R2: Bateria C com limite de memória real; R3: tempo real dos timeouts do fixed).
 
