@@ -42,6 +42,7 @@ results*.csv
 *.prof
 *.log
 meshes/generated/
+meshes/thingi10k/
 meshes/*.obj
 !meshes/107100.obj
 !meshes/107100_sf.obj

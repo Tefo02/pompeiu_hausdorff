@@ -6,10 +6,9 @@
 - Linhas no CSV: 12900
 - Último commit: ver `git log` (branch bench/thingi10k)
 - Espaço livre: 25.2 GB
-- Retomar a bateria principal (não é necessário; a partir de `/home/matheus/dev/if/cg/pesquisa/pompeiu_hausdorff-thingi`):
+- Retomar a bateria principal (não é necessário; a partir da raiz do repositório):
 
 ```
-cd /home/matheus/dev/if/cg/pesquisa/pompeiu_hausdorff-thingi
 nohup setsid .venv/bin/python benchmarks/thingi10k/bench.py retomar >> benchmarks/thingi10k/log.txt 2>&1 &
 ```
 
@@ -27,10 +26,9 @@ nohup setsid .venv/bin/python benchmarks/thingi10k/bench.py retomar >> benchmark
 
 Nenhuma divergência. Único par ainda sem medição completa: decim_90151 (todos os motores estouram 180 s; excluído).
 
-Para refazer uma etapa (retomável; pula o que já está em `recuperacao.csv`):
+Para refazer uma etapa (retomável; pula o que já está em `recuperacao.csv`), a partir de `benchmarks/thingi10k`:
 
 ```
-cd /home/matheus/dev/if/cg/pesquisa/pompeiu_hausdorff-thingi/benchmarks/thingi10k
 nohup setsid ../../.venv/bin/python recuperar.py ETAPA >> recuperacao_log.txt 2>&1 &   # ETAPA = R1|calib|R2|R3|todas
 ../../.venv/bin/python relatorio.py   # regenera RELATORIO.md
 ```

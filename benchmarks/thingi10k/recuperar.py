@@ -40,7 +40,9 @@ from profile_runner import parse_binary_stdout  # noqa: E402
 
 EXE = os.path.join(PROJECT, "build", "pompeiu_hausdorff")
 MEDIR = os.path.join(PROJECT, "build", "medir_rss")
-OBJ = "/home/matheus/dev/if/cg/pesquisa/thingi10k_data/obj"
+# Dados do Thingi10K (~18 GB, ignorados pelo git). THINGI10K_DATA permite usar outra pasta.
+DATA = os.environ.get("THINGI10K_DATA", os.path.join(PROJECT, "meshes", "thingi10k"))
+OBJ = os.path.join(DATA, "obj")
 RES = os.path.join(HERE, "resultados.csv")
 OUT = os.path.join(HERE, "recuperacao.csv")
 TOL, MAXF, NORM = "1e-4", "1000000", "1"
