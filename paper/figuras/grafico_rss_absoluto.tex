@@ -1,0 +1,36 @@
+% Gerado a partir de artigo_cg_conferencia.tex; compile com
+% paper/scripts/compilar_figuras.sh. Dados em rss_absoluto.dat.
+\documentclass[class=extarticle,9pt,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+% largura da coluna do artigo: (177 mm - 8 mm) / 2
+\newlength{\larguracoluna}
+\setlength{\larguracoluna}{84.5mm}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=\larguracoluna, height=4.8cm,
+  xmode=log, ymode=log,
+  xmin=0.8, xmax=4e7,
+  ymin=1, ymax=1e4,
+  xlabel={Subdivisões da baseline},
+  ylabel={Pico de RSS (MiB)},
+  xlabel style={font=\scriptsize},
+  ylabel style={font=\scriptsize},
+  xticklabel style={font=\tiny},
+  yticklabel style={font=\tiny},
+  legend style={font=\tiny, at={(0.03,0.97)}, anchor=north west, draw=black!25, fill=white, fill opacity=0.85},
+]
+\addplot[only marks, mark=*, mark size=0.6pt, color=red!75!black, fill opacity=0.35, draw opacity=0]
+  table[x=subdiv, y=base] {rss_absoluto.dat};
+\addplot[only marks, mark=*, mark size=0.6pt, color=blue!70!black, fill opacity=0.35, draw opacity=0]
+  table[x=subdiv, y=bis] {rss_absoluto.dat};
+\addplot[domain=1e4:3e7, samples=2, dashed, black!70] {253*x/1048576};
+\legend{baseline, \texttt{idastar\_bisection}, 253~B por subdivisão}
+\end{axis}
+\end{tikzpicture}
+\end{document}
