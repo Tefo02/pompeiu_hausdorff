@@ -16,9 +16,9 @@ EXTENSÃO
 
 ARQUIVOS
 --------
-artigo_cg_conferencia.tex  - arquivo principal
-referencias.bib            - base BibTeX
-artigo_cg_conferencia.pdf  - prévia compilada
+artigo.tex       - arquivo principal
+referencias.bib  - base BibTeX
+artigo.pdf       - prévia compilada
 
 ORIENTAÇÕES
 -----------
@@ -30,11 +30,11 @@ para:
 
 OVERLEAF
 --------
-Crie um projeto em branco e envie artigo_cg_conferencia.tex e referencias.bib.
+Crie um projeto em branco e envie artigo.tex e referencias.bib.
 
 COMPILAÇÃO LOCAL
 ----------------
-pdflatex artigo_cg_conferencia.tex
-bibtex artigo_cg_conferencia
-pdflatex artigo_cg_conferencia.tex
-pdflatex artigo_cg_conferencia.tex
+pdflatex artigo.tex
+bibtex artigo
+pdflatex artigo.tex
+pdflatex artigo.tex

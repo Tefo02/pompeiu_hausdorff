@@ -1,6 +1,6 @@
 # Orientações aos Autores (Template da Disciplina)
 
-Orientações extraídas de `artigo_cg_conferencia.tex` e `README_TEMPLATE.txt` (Disciplina: Computação Gráfica — IFNMG, Campus Montes Claros — 2026/2, Prof. Wagner Ferreira de Barros).
+Orientações extraídas de `artigo.tex` e `README_TEMPLATE.txt` (Disciplina: Computação Gráfica — IFNMG, Campus Montes Claros — 2026/2, Prof. Wagner Ferreira de Barros).
 
 ## Regras Gerais de Formato e Entrega
 - **Extensão exigida:** 8 a 12 páginas, incluindo referências.
