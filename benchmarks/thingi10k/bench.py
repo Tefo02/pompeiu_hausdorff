@@ -37,7 +37,8 @@ sys.path.insert(0, os.path.join(PROJECT, "benchmarks"))
 import run_suite  # noqa: E402
 from run_suite import check_parity, run_timed_profile  # noqa: E402
 
-DATA = "/home/matheus/dev/if/cg/pesquisa/thingi10k_data"
+# Dados do Thingi10K (~18 GB, ignorados pelo git). THINGI10K_DATA permite usar outra pasta.
+DATA = os.environ.get("THINGI10K_DATA", os.path.join(PROJECT, "meshes", "thingi10k"))
 ARCH = os.path.join(DATA, "archives")
 META = os.path.join(DATA, "meta")
 NPZ_A = os.path.join(DATA, "npz")
@@ -469,10 +470,9 @@ def estado(fase: str, extra: str = "") -> None:
 - Linhas no CSV: {len(keys)}
 - Último commit: {head}
 - Espaço livre: {free_bytes()/1e9:.1f} GB
-- Retomar (a partir de `{PROJECT}`):
+- Retomar (a partir da raiz do repositório):
 
 ```
-cd {PROJECT}
 nohup setsid .venv/bin/python benchmarks/thingi10k/bench.py retomar >> benchmarks/thingi10k/log.txt 2>&1 &
 ```
 
