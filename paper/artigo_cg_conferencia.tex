@@ -75,6 +75,14 @@
 \setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
 \setlength{\floatsep}{6pt plus 2pt minus 2pt}
 \setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\dbltopfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{4}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{6}
 
 % -----------------------------------------------------------------------------
 % Referências e links
@@ -106,13 +114,14 @@
   showstringspaces=false,
   columns=fullflexible
 }
+\renewcommand{\lstlistingname}{Listagem}
 
 % -----------------------------------------------------------------------------
 % Orientações didáticas
 % Troque para \mostrarorientacoesfalse antes da entrega final.
 % -----------------------------------------------------------------------------
 \newif\ifmostrarorientacoes
-\mostrarorientacoestrue
+\mostrarorientacoesfalse
 
 \newcommand{\orientacao}[1]{%
   \ifmostrarorientacoes
@@ -130,9 +139,6 @@
 % -----------------------------------------------------------------------------
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
-
-% Marca trechos ainda não redigidos. Remover todas as ocorrências antes da entrega.
-\newcommand{\pendente}[1]{{\color{red!70!black}\textbf{[PENDENTE:} #1\textbf{]}}}
 
 % =============================================================================
 % DOCUMENTO
@@ -348,28 +354,39 @@ O IDA*~\parencite{korf1985depth} combina busca em profundidade com limiares suce
 sobre a função de avaliação: cada iteração explora apenas os nós acima do limiar
 corrente, e o limiar da iteração seguinte é o melhor valor deixado de fora. A memória
 é proporcional à profundidade da busca, ao custo de reexpandir nós a cada iteração.
-\pendente{verificar trabalhos que usam IDA* ou DFBnB em consultas geométricas}
+
+Variantes clássicas de espaço linear estendem esse princípio a buscas
+heurísticas e de ramificação e poda: o \emph{Recursive Best-First Search}
+(RBFS)~\parencite{korf1993linear} propaga localmente o segundo melhor valor de
+fronteira para reproduzir a ordem \emph{best-first} em espaço $O(d)$, enquanto
+análises de busca em profundidade com ramificação e poda
+(DFBnB)~\parencite{zhang1995performance} mostram que o custo de reexpansões
+depende criticamente da distribuição dos custos e do passo entre limiares. No
+cálculo geométrico de $h(A,B)$, como as cotas superiores assumem valores reais
+contínuos e densamente agrupados perto de $U$, avançar o limiar apenas pelo
+maior nó adiado provocaria um número proibitivo de passadas, motivando as
+políticas de redução de intervalo e a memoização rasa propostas a seguir.
 
 % Figura de largura total declarada antes do ponto em que é citada: o LaTeX a
 % posiciona no topo da página seguinte. Declarada perto do fim, ela é descartada
 % pelo \balance junto com os floats de uma coluna.
 \begin{figure*}[t]
 \centering
-\begin{subfigure}[b]{0.22\textwidth}
-  \centering\includegraphics[height=4.2cm]{figuras/90151_original.png}
+\begin{subfigure}[b]{0.315\textwidth}
+  \centering\includegraphics[width=\linewidth]{figuras/90151_original.png}
   \caption{Modelo \texttt{90151} original.}
 \end{subfigure}\hfill
-\begin{subfigure}[b]{0.37\textwidth}
-  \centering\includegraphics[height=4.2cm]{figuras/90151_sobreposta.png}
+\begin{subfigure}[b]{0.315\textwidth}
+  \centering\includegraphics[width=\linewidth]{figuras/90151_sobreposta.png}
   \caption{Original sobreposta à decimada.}
 \end{subfigure}\hfill
-\begin{subfigure}[b]{0.37\textwidth}
-  \centering\includegraphics[height=4.2cm]{figuras/90151_sobreposta_zoom.png}
+\begin{subfigure}[b]{0.315\textwidth}
+  \centering\includegraphics[width=\linewidth]{figuras/90151_sobreposta_zoom.png}
   \caption{Detalhe da sobreposição.}
 \end{subfigure}
 \caption{Par de malhas do modelo \texttt{90151} (Thingi10K) usado nos testes,
 visualizado no Blender~\parencite{blender}. Nas imagens (b) e (c), a malha
-original aparece em vermelho e a decimada em branco; como estão muito próximas,
+original aparece em magenta e a decimada em cinza; como estão muito próximas,
 elas se alternam ao longo de toda a superfície, o que torna difícil localizar o
 maximizador de $h(A,B)$.}
 \label{fig:90151}
@@ -436,13 +453,32 @@ primeiros níveis da árvore de subdivisão a partir das faces originais de $A$,
 introduzimos \textbf{memoização em baixa profundidade} (\emph{shallow-depth
 memoization}). Uma tabela hash limitada em profundidade
 (\texttt{max\_cache\_depth} $= 4$) e em capacidade
-(\texttt{max\_cache\_entries} $= 65\,536$), indexada pelo par formado pelo
-índice da face raiz e pelo código de caminho quaternário na árvore de
-subdivisão, armazena em cache os pontos médios gerados, suas projeções na árvore
-AABB de $B$ e as cotas superiores resultantes dos quatro filhos. Dessa forma,
-evitam-se consultas redundantes à estrutura AABB e reavaliações da cascata de
-cotas nos níveis rasos de maior tráfego, mantendo o consumo de memória da cache
-estritamente limitado a poucos megabytes.
+(\texttt{max\_cache\_entries} $= 65\,536$) armazena os pontos médios gerados,
+suas distâncias e projeções na árvore AABB de $B$ e as quatro cotas superiores
+dos filhos, evitando consultas redundantes à BVH nos níveis rasos de maior
+tráfego:
+\begin{itemize}
+  \item \textbf{Chave em \texttt{uint64\_t}:} os 48 bits superiores guardam o
+        índice da face raiz de $A$ (\texttt{root\_face\_idx << 16}) e os
+        16 bits inferiores codificam o caminho na árvore quaternária a partir de
+        um bit sentinela \texttt{1} na raiz, deslocando 2 bits por nível
+        (\texttt{(code << 2) | c}, $c \in \{0,1,2,3\}$). O sentinela distingue
+        caminhos de profundidades diferentes sem colisões, e os 16 bits
+        suportam até profundidade~7 (com guarda explícita \texttt{depth <= 7});
+  \item \textbf{Tamanho por entrada:} cada registro armazena os 3 pontos médios
+        ($3 \times 3$ \texttt{double}, 72~B), suas distâncias (24~B), índices
+        das faces mais próximas em $B$ (12~B $+$ 4~B de alinhamento), pontos de
+        projeção (72~B) e as 4 cotas superiores dos filhos (32~B), somando
+        216~bytes de carga útil ($\approx 240$--$256$~bytes por entrada
+        incluindo a chave de 8~B e o nó de \texttt{std::unordered\_map});
+  \item \textbf{Justificativa de profundidade e capacidade:} nos níveis
+        $0 \le \text{depth} < 4$, cada face raiz possui no máximo
+        $1 + 4 + 16 + 64 = 85$ nós internos, justamente a faixa com maior
+        reincidência entre passadas; o teto de $65\,536$ entradas (sem
+        política de evicção) limita a memória da cache a cerca de
+        14--18~MB ($\approx 16{,}8$~MB), mantendo impacto reduzido mesmo sob
+        restrição de 200~MB.
+\end{itemize}
 
 % =============================================================================
 \section{Implementação}
@@ -457,7 +493,8 @@ isolada na interface abstrata \texttt{phd::search::DistanceSearchEngine}, com
 duas implementações intercambiáveis selecionadas via linha de comando:
 \texttt{BestFirstEngine}, que reproduz integralmente o algoritmo best-first
 original, e \texttt{IDAStarEngine}, que implementa o motor IDA* com as
-políticas de limiar e a memoização em baixa profundidade. Ambos os motores
+políticas de limiar (Listagem~\ref{lst:ida_loop}), o núcleo recursivo em
+profundidade e a memoização em baixa profundidade (Listagem~\ref{lst:dfs}). Ambos os motores
 compartilham os mesmos módulos de avaliação das cotas em cascata, subdivisão
 1-para-4, árvore AABB sobre $B$ e telemetria detalhada (contagem de faces
 subdivididas, chamadas individuais de $u_0$ a $u_4$, tempo de construção da BVH
@@ -469,21 +506,67 @@ numérica. A compilação em modo \emph{Release} e os experimentos foram
 executados em Linux (Ubuntu~24.04.5~LTS) com GCC~13.3.0 e CMake~3.28.3, em
 processador Intel Core~i5-12400F (6 núcleos, 12 threads) e 15~GiB de RAM.
 
-\begin{lstlisting}[language=C++,caption={Núcleo recursivo do motor IDA* com cache rasa e estatísticas de adiamento (simplificado).},label={lst:dfs}]
+\begin{lstlisting}[float=t,language=C++,caption={Seleção de limiar (FixedDecay, AdaptiveHistogram e Bisection) e laço iterativo do IDA*.},label={lst:ida_loop}]
+double select_threshold(double low, double up, double tol,
+                        const DeferredStats& prev, Config cfg) {
+  double gap = up - low;
+  double hi = nextafter(up, -INF), lo = min(low + tol, hi);
+  if (cfg.policy == Bisection)
+    return clamp(low + 0.5 * gap, lo, hi);
+  double decay = cfg.alpha; // FixedDecay: alpha = 0.25
+  if (cfg.policy == AdaptiveHistogram && prev.count > 0 &&
+      prev.range_high > prev.range_low) {
+    uint64_t target = max<uint64_t>(1, prev.count / 4), acc = 0;
+    int q75 = 7; // 8 compartimentos: localizar quartil superior
+    for (int b = 7; b >= 0; --b) {
+      acc += prev.buckets[b];
+      if (acc >= target) { q75 = b; break; }
+    }
+    double w = (prev.range_high - prev.range_low) / 8.0;
+    double q75_bound = prev.range_low + q75 * w;
+    decay = clamp((up - q75_bound) / gap, 0.10, 0.50);
+  }
+  return clamp(up - max(tol, gap * decay), lo, hi);
+}
+
+void IDAStarEngine::search() {
+  while (upper_max - lower > tol_scaled) {
+    double theta = select_threshold(lower, upper_max,
+                                    tol_scaled, prev_stats, cfg);
+    double next = -INF;
+    stats.reset(lower, theta);
+    for (int f = 0; f < num_faces_A; ++f)
+      dfs_branch(root_node(f), f, 0, 1ULL, theta, next, stats);
+    if (next <= lower + tol_scaled) {
+      upper_max = max(lower, next); break;
+    }
+    upper_max = next;
+    prev_stats = stats;
+  }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[float=t,language=C++,caption={Núcleo recursivo do motor IDA* com chave quaternária na cache rasa e ordenação de filhos.},label={lst:dfs}]
 void dfs_branch(Node n, int root, int depth, uint64_t code,
                 double theta, double& next, DeferredStats& stats) {
-  if (n.u < lower) return;                  // poda definitiva
-  if (n.u <= theta) {                       // adiado + histograma
+  if (n.u < lower) return;                   // poda definitiva
+  if (n.u <= theta) {                        // adiado + histograma
     next = max(next, n.u); stats.record(n.u); return;
   }
   if (n.u - lower <= tol) { next = max(next, n.u); return; }
-  if (!lookup_shallow_cache(root, depth, code, kids)) {
+  bool use_cache = (depth < max_cache_depth) && (depth <= 7);
+  uint64_t key = ((uint64_t)root << 16) | (code & 0xFFFFULL);
+  if (!use_cache || !lookup_cache(key, kids)) {
     subdivide_1_to_4(n); query_aabb_and_cascade(kids);
-    store_shallow_cache(root, depth, code, kids);
+    if (use_cache && cache.size() < 65536) store_cache(key, kids);
   }
+  lower = max(lower, max_midpoint_dist(kids));
   sort_desc_by_upper(kids);
-  for (auto& k : kids)
-    if (k.u >= lower) dfs_branch(k, root, depth + 1, ...);
+  for (int c : order)
+    if (kids[c].u >= lower)
+      dfs_branch(kids[c], root, depth + 1,
+                 use_cache ? ((code << 2) | c) : 0ULL,
+                 theta, next, stats);
 }
 \end{lstlisting}
 
@@ -564,12 +647,26 @@ pares pequenos ($<10^3$ subdivisões, $n = 143$), o pico de RSS é dominado pela
 carga das malhas e da árvore AABB, mantendo a razão mediana praticamente igual a
 $1{,}000$. À medida que o refinamento cresce, a economia de memória torna-se
 expressiva: para pares com mais de $10^5$ subdivisões ($n = 940$), a razão
-mediana de RSS cai para $0{,}237$ (redução mediana de $76{,}3\%$), chegando a
-$0{,}178$--$0{,}179$ no subconjunto TetWild ($n = 583$, redução de $\sim 82\%$)
-e $0{,}327$--$0{,}328$ no subconjunto de decimação ($n = 357$, redução de
-$\sim 67\%$). Como mostra a distribuição completa na Figura~\ref{fig:scatter_rss},
-a razão de RSS cai monotonicamente com o número de subdivisões e evidencia a
-maior concentração de economias extremas nos pares TetWild.
+mediana de RSS cai para $0{,}237$ (redução mediana de $76{,}3\%$).
+
+Para isolar o comportamento nos dois tipos de deformação sem distorções por
+execuções ultracurtas ($<20$~ms ou $\text{RSS} \le 1$~MB, nas quais o amostrador
+via \texttt{/proc} captura apenas o valor inicial do processo), a
+Tabela~\ref{tab:tetwild_decim} separa os resultados entre TetWild e Decimação
+para os pares com medição válida de RSS nos três motores. Na faixa acima de
+$10^5$ subdivisões, o IDA* atinge redução mediana de $\sim 82\%$ no TetWild
+($n = 583$, razão $0{,}178$--$0{,}179$) contra $\sim 67\%$ na Decimação ($n = 357$,
+razão $0{,}327$--$0{,}328$). Geometricamente, o remalhamento TetWild altera a
+triangulação de modo uniforme sobre toda a superfície de $A$, produzindo grandes
+frentes de refinamento simultâneo com milhões de triângulos ativos — cenário em
+que a fila de prioridade e os vetores de subdivisão da baseline dominam o pico
+de RSS. Já a decimação por colapso de arestas preserva regiões planas e
+concentra os maiores desvios em áreas de alta curvatura, gerando fronteiras
+mais localizadas nas quais as malhas de entrada e a árvore AABB representam uma
+parcela proporcionalmente maior do RSS total. Como mostra a distribuição
+completa na Figura~\ref{fig:scatter_rss}, a razão de RSS cai monotonicamente com
+o número de subdivisões e evidencia a maior concentração de economias extremas
+nos pares TetWild.
 
 \begin{table*}[t]
 \caption{Resultados na Bateria~A (mediana $[Q_1;\, Q_3]$ para os $n = 1\,991$
@@ -591,6 +688,33 @@ $<10^3$        & 143 & $1{,}000$ $[0{,}984;\,1{,}002]$ & $1{,}066$ $[0{,}988;\,1
 $10^3$--$10^4$ & 283 & $0{,}938$ $[0{,}881;\,0{,}987]$ & $1{,}300$ $[1{,}113;\,1{,}913]$ & $0{,}938$ $[0{,}874;\,0{,}977]$ & $1{,}070$ $[0{,}994;\,1{,}370]$ \\
 $10^4$--$10^5$ & 625 & $0{,}794$ $[0{,}676;\,0{,}879]$ & $1{,}395$ $[1{,}139;\,2{,}047]$ & $0{,}795$ $[0{,}676;\,0{,}878]$ & $1{,}124$ $[0{,}994;\,1{,}451]$ \\
 $>10^5$        & 940 & $0{,}237$ $[0{,}141;\,0{,}399]$ & $2{,}901$ $[1{,}910;\,3{,}615]$ & $0{,}237$ $[0{,}141;\,0{,}399]$ & $1{,}870$ $[1{,}410;\,2{,}206]$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Comparação entre os subconjuntos TetWild e Decimação na Bateria~A
+(mediana $[Q_1;\, Q_3]$ da razão IDA*/baseline, descartando pares com execução
+$<20$~ms ou $\text{RSS} \le 1$~MB onde o amostrador não resolve o pico).}
+\label{tab:tetwild_decim}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrcccc}
+\toprule
+ & & & \multicolumn{2}{c}{fixed} & \multicolumn{2}{c}{bisection} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Subconjunto & Faixa & $n$ & RSS & Busca & RSS & Busca \\
+\midrule
+TetWild & $<10^3$        &  47 & $0{,}999$ $[0{,}989;\,1{,}001]$ & $0{,}986$ $[0{,}890;\,1{,}039]$ & $0{,}999$ $[0{,}984;\,1{,}000]$ & $0{,}937$ $[0{,}891;\,0{,}992]$ \\
+        & $10^3$--$10^4$ &  82 & $0{,}924$ $[0{,}878;\,0{,}982]$ & $1{,}149$ $[1{,}077;\,1{,}219]$ & $0{,}925$ $[0{,}848;\,0{,}963]$ & $1{,}010$ $[0{,}970;\,1{,}052]$ \\
+        & $10^4$--$10^5$ & 272 & $0{,}833$ $[0{,}721;\,0{,}897]$ & $1{,}301$ $[1{,}135;\,2{,}010]$ & $0{,}832$ $[0{,}720;\,0{,}897]$ & $1{,}095$ $[0{,}979;\,1{,}358]$ \\
+        & $>10^5$        & 583 & $0{,}178$ $[0{,}110;\,0{,}320]$ & $3{,}462$ $[3{,}023;\,3{,}898]$ & $0{,}179$ $[0{,}109;\,0{,}319]$ & $2{,}104$ $[1{,}862;\,2{,}335]$ \\
+\midrule
+Decimação & $<10^3$      &   6 & $0{,}980$ $[0{,}889;\,1{,}001]$ & $1{,}017$ $[1{,}001;\,1{,}049]$ & $0{,}974$ $[0{,}901;\,1{,}000]$ & $0{,}982$ $[0{,}955;\,1{,}002]$ \\
+        & $10^3$--$10^4$ & 171 & $0{,}938$ $[0{,}877;\,0{,}982]$ & $1{,}416$ $[1{,}145;\,1{,}962]$ & $0{,}932$ $[0{,}875;\,0{,}974]$ & $1{,}117$ $[1{,}004;\,1{,}430]$ \\
+        & $10^4$--$10^5$ & 353 & $0{,}772$ $[0{,}625;\,0{,}858]$ & $1{,}446$ $[1{,}148;\,2{,}052]$ & $0{,}771$ $[0{,}628;\,0{,}861]$ & $1{,}162$ $[1{,}012;\,1{,}492]$ \\
+        & $>10^5$        & 357 & $0{,}327$ $[0{,}227;\,0{,}462]$ & $1{,}783$ $[1{,}442;\,2{,}101]$ & $0{,}328$ $[0{,}227;\,0{,}462]$ & $1{,}368$ $[1{,}217;\,1{,}591]$ \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -691,10 +815,32 @@ correspondência exata e o mesmo RSS do \texttt{idastar\_bisection}.}
 Motor / subconjunto & Pares & Tempo médio (s) & Razão média $\pm$ DP & Mediana & CV mediano [máx.] \\
 \midrule
 \texttt{best\_first} (pares completos do \texttt{fixed}) & 142 & $15{,}8$ & $1{,}00$ & $1{,}00$ & $0{,}3\%$ [$3{,}3\%$] \\
+\texttt{best\_first} (todos os 150 pares)                & 150 & $19{,}3$ & $1{,}00$ & $1{,}00$ & $0{,}3\%$ [$3{,}3\%$] \\
 \texttt{idastar\_fixed} ($\le 180$~s)                   & 142 & $38{,}4$ & $2{,}58 \pm 1{,}21$ & $1{,}99$ & $0{,}2\%$ [$2{,}0\%$] \\
 \texttt{idastar\_fixed} (completo, 8 pares até 900~s)    & 150 & $50{,}8$ & $2{,}62 \pm 1{,}21$ & $2{,}04$ & --- \\
 \texttt{idastar\_bisection} (mesmos 142 pares)           & 142 & $25{,}8$ & $1{,}73 \pm 0{,}54$ & $1{,}51$ & --- \\
 \texttt{idastar\_bisection} (todos)                      & 150 & $32{,}5$ & $1{,}74 \pm 0{,}54$ & $1{,}60$ & $0{,}2\%$ [$3{,}0\%$] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Casos extremos do subconjunto TetWild (Bateria~A): comparação entre a
+baseline e \texttt{idastar\_bisection} quanto ao tempo total e ao pico de RSS.}
+\label{tab:casos_extremos}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrrrccc}
+\toprule
+Par & Faces $A$ & Subdiv.\ baseline & Baseline (s / MB) & \texttt{bisection} (s / MB) & Red.\ RSS \\
+\midrule
+\texttt{1088140} & 718\,788 & 22\,790\,665 & $86{,}9$ / $5\,941$ & $169{,}2$ / $117$ & $98{,}0\%$ \\
+\texttt{1087143} & 718\,788 & 22\,133\,122 & $85{,}2$ / $5\,769$ & $165{,}0$ / $117$ & $98{,}0\%$ \\
+\texttt{1088138} & 718\,788 & 20\,809\,800 & $81{,}0$ / $5\,432$ & $158{,}8$ / $117$ & $97{,}8\%$ \\
+\texttt{1088051} & 718\,788 & 18\,637\,392 & $72{,}7$ / $5\,092$ & $149{,}5$ / $117$ & $97{,}7\%$ \\
+\texttt{1514905} &  52\,424 & 15\,353\,880 & $65{,}9$ / $4\,075$ & $174{,}5$ / $\phantom{0}29$ & $99{,}3\%$ \\
+\texttt{1088281} & 731\,862 & 15\,574\,405 & $59{,}5$ / $5\,140$ & $122{,}8$ / $118$ & $97{,}7\%$ \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -730,27 +876,6 @@ Motor & OK & OOM & Timeout \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\begin{table*}[t]
-\caption{Casos extremos do subconjunto TetWild (Bateria~A): comparação entre a
-baseline e \texttt{idastar\_bisection} quanto ao tempo total e ao pico de RSS.}
-\label{tab:casos_extremos}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{lrrrccc}
-\toprule
-Par & Faces $A$ & Subdiv.\ baseline & Baseline (s / MB) & \texttt{bisection} (s / MB) & Red.\ RSS \\
-\midrule
-\texttt{1088140} & 718\,788 & 22\,790\,665 & $86{,}9$ / $5\,941$ & $169{,}2$ / $117$ & $98{,}0\%$ \\
-\texttt{1087143} & 718\,788 & 22\,133\,122 & $85{,}2$ / $5\,769$ & $165{,}0$ / $117$ & $98{,}0\%$ \\
-\texttt{1088138} & 718\,788 & 20\,809\,800 & $81{,}0$ / $5\,432$ & $158{,}8$ / $117$ & $97{,}8\%$ \\
-\texttt{1088051} & 718\,788 & 18\,637\,392 & $72{,}7$ / $5\,092$ & $149{,}5$ / $117$ & $97{,}7\%$ \\
-\texttt{1514905} &  52\,424 & 15\,353\,880 & $65{,}9$ / $4\,075$ & $174{,}5$ / $\phantom{0}29$ & $99{,}3\%$ \\
-\texttt{1088281} & 731\,862 & 15\,574\,405 & $59{,}5$ / $5\,140$ & $122{,}8$ / $118$ & $97{,}7\%$ \\
-\bottomrule
-\end{tabular}
-\end{table*}
 
 % =============================================================================
 \section{Discussão}
