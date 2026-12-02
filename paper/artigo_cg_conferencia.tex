@@ -79,7 +79,7 @@
 % -----------------------------------------------------------------------------
 % Referências e links
 % -----------------------------------------------------------------------------
-\usepackage[backend=biber,style=authoryear,maxcitenames=2,maxbibnames=20]{biblatex}
+\usepackage[backend=bibtex,style=authoryear,maxcitenames=2,maxbibnames=20]{biblatex}
 \addbibresource{referencias.bib}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
@@ -151,7 +151,7 @@
   \vspace{2pt}
   {\fontsize{8.5}{10}\selectfont
    Instituto Federal do Norte de Minas Gerais -- IFNMG, Campus Montes Claros\par
-   \texttt{sld2@aluno.ifnmg.edu.br pbp1@aluno.ifnmg.edu.br maf6@aluno.ifnmg.edu.br}\par}
+   \texttt{sld2@aluno.ifnmg.edu.br} \quad \texttt{pbp1@aluno.ifnmg.edu.br} \quad \texttt{maf6@aluno.ifnmg.edu.br}\par}
 \end{center}
 \vspace{3pt}
 
@@ -159,16 +159,22 @@
 \fontsize{8.5}{9.5}\selectfont
 \noindent\textbf{Resumo.}
 O método de Sacht e Jacobson aproxima a distância de Pompeiu-Hausdorff entre
-sopas de triângulos com tolerância garantida usando branch and bound com uma
-cascata de quatro cotas superiores e uma busca best-first apoiada em uma fila de
+sopas de triângulos com tolerância garantida usando \emph{branch and bound} com uma
+cascata de quatro cotas superiores e uma busca \emph{best-first} apoiada em uma fila de
 prioridade global. Investigamos a substituição dessa busca por uma busca de
 aprofundamento iterativo com ramificação e poda (IDA*), que mantém a mesma
-cascata de cotas e o mesmo critério de parada. Em resultados preliminares com
-três pares de malhas e duas tolerâncias, o IDA* reduziu o pico de memória
-residente em 83\% a 86\% nas malhas pequenas e médias e em cerca de 21\% no
-modelo Lucy (28 milhões de faces), ao custo de 1,9 a 21,6 vezes mais tempo nas
-malhas pequenas e médias, devido à reexpansão de triângulos.
-\pendente{atualizar com os resultados finais}
+cascata de cotas e o mesmo critério de parada, combinando políticas de atualização
+de limiar (decaimento fixo, histograma adaptativo e bisseção) e memoização em
+baixa profundidade (\emph{shallow-depth memoization}) para mitigar reexpansões.
+Em experimentos sobre 2\,000 pares de malhas do conjunto Thingi10K
+(remalhamento TetWild e decimação, com $\varepsilon = 10^{-4}$), o IDA* obteve
+paridade numérica integral (zero divergências), redução mediana de cerca de
+76\% no pico de memória residente nos casos de maior subdivisão ($>10^5$
+triângulos; razão mediana de $0{,}237$ em relação à baseline) e reduziu as
+falhas por falta de memória sob teto físico de 200~MB de 235 (baseline) para
+apenas 10 (todas na etapa comum anterior à busca), com sobrecusto mediano no
+tempo de busca de $1{,}87\times$ na política de bisseção e $2{,}90\times$ na
+política de passo fixo.
 
 \vspace{3pt}
 \noindent\textbf{Palavras-chave:} distância de Pompeiu-Hausdorff; malhas triangulares;
@@ -180,9 +186,16 @@ Sacht and Jacobson approximate the Pompeiu-Hausdorff distance between triangle
 soups up to a guaranteed tolerance using branch and bound with four cascading
 upper bounds and a best-first search driven by a global priority queue. We
 replace this search with an iterative-deepening branch and bound (IDA*) that
-keeps the same cascade of bounds and stopping criterion, and we measure the
-resulting trade-off between peak memory and running time.
-\pendente{complete with final results}
+preserves the original cascade of bounds and stopping criterion while
+incorporating threshold scheduling policies (fixed decay, adaptive histogram,
+and bisection) and bounded shallow-depth memoization to curb redundant
+re-expansions. Across 2,000 mesh pairs from Thingi10K (TetWild remeshing and
+decimation, $\varepsilon = 10^{-4}$), IDA* achieves full numerical parity (zero
+divergences), a median peak resident memory reduction of roughly 76\% on heavily
+subdivided pairs ($>10^5$ triangles; median ratio $0.237$ against the baseline),
+and lowers out-of-memory failures under a 200~MB physical memory cap from 235
+(baseline) to 10 (all in the shared pre-search stage), at a median search-time
+overhead of $1.87\times$ under bisection and $2.90\times$ under fixed decay.
 
 \vspace{3pt}
 \noindent\textbf{Keywords:} Pompeiu-Hausdorff distance; triangle meshes;
@@ -211,23 +224,36 @@ com precisão garantida é difícil porque o maximizador pode estar no interior 
 qualquer triângulo de $A$.
 
 Sacht e Jacobson~\parencite{sacht2024cascading} aproximam $h(A,B)$ até uma tolerância
-$\varepsilon$ com branch and bound e uma cascata de quatro cotas superiores, obtendo
-o método preciso mais rápido da literatura. A busca é best-first: todos os triângulos
-ativos ficam em uma fila de prioridade ordenada pela cota superior, e um parâmetro
-$m$ limita o número de triângulos processados para controlar a memória.
+$\varepsilon$ normalizada pela diagonal $d_A$ da caixa envolvente de $A$,
+combinando \emph{branch and bound} com uma cascata de quatro cotas superiores
+avaliadas em ordem crescente de custo e precisão, obtendo o método preciso mais
+rápido da literatura. A busca original é \emph{best-first}: todos os triângulos ativos
+permanecem em uma fila de prioridade global ordenada pela cota superior, e um
+fator multiplicativo $m$ limita o total de faces e vértices gerados durante o
+refinamento. Contudo, em malhas densas ou sob tolerâncias estritas, a retenção
+da fronteira inteira na fila de prioridade e nos vetores de subdivisão eleva
+expressivamente o consumo de memória RAM.
 
 \textbf{Questão investigada.} Substituir a busca best-first por uma busca de
-aprofundamento iterativo com ramificação e poda (IDA*)~\parencite{korf1985depth}
-reduz o pico de memória do método, preservando a garantia de tolerância? Qual é o
-custo em tempo de execução?
+aprofundamento iterativo com ramificação e poda (IDA*)~\parencite{korf1985depth},
+aliada a políticas adaptativas de limiar e memoização em baixa profundidade,
+reduz o pico de memória do método preservando a garantia de tolerância? Qual é o
+custo resultante em tempo de execução?
 
-\textbf{Contribuições.} \pendente{revisar ao final}
+\textbf{Contribuições.}
 \begin{itemize}
   \item reprodução da baseline a partir do código público dos autores e
-        modularização da rotina de busca em motores intercambiáveis;
-  \item implementação de um motor IDA* que reutiliza a cascata de cotas original;
-  \item avaliação experimental do compromisso entre memória e tempo em malhas de
-        tamanhos diferentes.
+        modularização da rotina de busca em motores intercambiáveis
+        (\texttt{DistanceSearchEngine}), acompanhada de telemetria interna e
+        suíte automatizada de profiling;
+  \item implementação do motor \texttt{IDAStarEngine}, que preserva a cascata de
+        cotas original e incorpora políticas de atualização de limiar
+        (decaimento fixo, histograma adaptativo e bisseção) e memoização
+        limitada em baixa profundidade (\emph{shallow-depth memoization});
+  \item avaliação experimental em larga escala sobre 2\,000 pares de
+        malhas do conjunto Thingi10K (TetWild e decimação), quantificando
+        paridade numérica, economia de memória residente, tempo de execução e
+        comportamento sob restrição estrita de memória física.
 \end{itemize}
 
 % =============================================================================
@@ -238,20 +264,83 @@ a técnica que será modificada. Discuta apenas a literatura necessária para po
 a proposta. Verifique trabalhos posteriores antes de afirmar novidade.}
 
 \subsection{Branch and bound para a distância de Pompeiu-Hausdorff}
-Métodos precisos~\parencite{tang2009interactive,kang2018fast,zheng2022economic}
-mantêm uma cota inferior global $l$, dada pela maior distância de um vértice de $A$
-até $B$, e uma cota superior $u_t$ para cada triângulo $t$ de $A$. Triângulos com
-$u_t < l$ não contêm o maximizador e são descartados; os demais são subdivididos em
-quatro pelos pontos médios das arestas, o que gera novos vértices que podem aumentar
-$l$. O processo termina quando $\max_t u_t - l \le \varepsilon$.
-\pendente{detalhar diferenças entre TLK09, KKYK18 e ZSL22}
+Segundo Sacht e Jacobson~\parencite{sacht2024cascading}, os métodos para calcular
+ou aproximar $h(A,B)$ entre sopas de triângulos dividem-se em três categorias:
+métodos de amostragem, métodos exatos e métodos de branch and bound. Técnicas de
+amostragem são rápidas ao avaliar $d(p, B)$ apenas em um conjunto discreto
+$P \subset A$, mas fornecem somente uma cota inferior sem garantia sobre o erro
+máximo. Métodos exatos caracterizam analiticamente os pontos críticos sobre $A$
+e suas interseções cônicas com os bissetores dos primitivos de $B$; entretanto,
+possuem complexidade elevada (por exemplo, $O(n^4 \log n)$), levando horas em
+malhas com menos de uma centena de triângulos.
+
+Métodos de branch and bound~\parencite{tang2009interactive,kang2018fast,zheng2022economic}
+oferecem um compromisso entre as duas abordagens ao retornar um intervalo
+certificado $[l, u_{\max}]$ tal que $l \le h(A,B) \le u_{\max}$ e
+$(u_{\max} - l)/d_A \le \varepsilon$. A cota inferior global $l$ é o máximo das
+distâncias dos vértices conhecidos de $A$ até $B$, enquanto cada triângulo
+$T \subset A$ recebe uma cota superior $u_T \ge \max_{p \in T} d(p, B)$.
+Triângulos com $u_T < l$ não podem conter o maximizador e são descartados; os
+demais são subdivididos em quatro subtriângulos pelos pontos médios de suas
+arestas, gerando novos vértices que atualizam $l$.
+
+Apesar de compartilharem o mesmo arcabouço, os trabalhos anteriores distinguem-se
+pela única cota superior adotada em cada método:
+\begin{itemize}
+  \item \textbf{Tang et al.~\parencite{tang2009interactive} (TLK09):}
+        pioneiros no uso de branch and bound com hierarquias de volumes
+        envolventes (BVH) para modelos poligonais gerais, empregam cotas
+        baseadas em volumes envolventes simples sobre os primitivos; essas
+        cotas são baratas de calcular, porém frouxas em regiões próximas,
+        exigindo maior número de subdivisões;
+  \item \textbf{Kang et al.~\parencite{kang2018fast} (KKYK18):}
+        propuseram uma cota geométrica mais justa para casos de distância
+        próxima de zero entre malhas triangulares e de quadriláteros,
+        particionando $T$ de acordo com a configuração dos triângulos de $B$
+        mais próximos de seus vértices (via plano bissetor quando projetam em
+        dois triângulos adjacentes, ou via baricentro nos demais casos);
+  \item \textbf{Zheng et al.~\parencite{zheng2022economic} (ZSL22):}
+        introduziram uma cota superior econômica dada por
+        $\min\{h(T, S_1), h(T, S_2), h(T, S_3), h(T, S_b)\}$, onde
+        $S_1, S_2, S_3$ e $S_b$ são os triângulos de $B$ mais próximos dos três
+        vértices e do baricentro de $T$, reduzindo o custo por avaliação em
+        relação a KKYK18, mas ainda perdendo aperto em triângulos finos ou
+        distantes das projeções do baricentro.
+\end{itemize}
 
 \subsection{Cotas superiores em cascata}
-Sacht e Jacobson~\parencite{sacht2024cascading} avaliam quatro cotas superiores em
-ordem crescente de custo e precisão: \pendente{descrever $u_1$ a $u_4$ em uma frase
-cada}. Um triângulo é descartado assim que alguma cota fica abaixo de $l$, de modo
-que a maioria dos triângulos é eliminada pelas cotas mais baratas. No conjunto de
-testes completo, o método foi 16 vezes mais rápido que o de Zheng et
+Em vez de depender de uma única cota superior, Sacht e Jacobson~\parencite{sacht2024cascading}
+estruturam uma cascata de avaliações sobre cada triângulo $T$ de vértices
+$v_1, v_2, v_3$ e respectivas projeções (pontos mais próximos em $B$)
+$q_1, q_2, q_3$. Inicialmente, quando $q_1, q_2$ e $q_3$ pertencem ao mesmo
+triângulo de $B$, a distância exata sobre $T$ reduz-se ao máximo das distâncias
+nos vértices, $u_0(T,B) = \max_{i \in \{1,2,3\}} \lVert v_i - q_i \rVert$, e o
+triângulo é resolvido sem aproximação adicional. Caso contrário, avaliam-se
+quatro cotas superiores em ordem crescente de custo computacional e precisão:
+\begin{itemize}
+  \item \textbf{$u_1$:} calcula o mínimo, entre os três vértices de $T$, da
+        soma entre o comprimento da maior aresta incidente ao vértice e sua
+        distância $\lVert v_i - q_i \rVert$ até $B$;
+  \item \textbf{$u_2$:} soma o circunraio de $T$ (ou metade da maior aresta,
+        caso $T$ seja obtusângulo) à maior distância dos três vértices de $T$
+        até $B$;
+  \item \textbf{$u_3$:} utiliza a formulação de Kang et al.~\parencite{kang2018fast},
+        dividindo $T$ pelo plano bissetor das faces suporte de $B$ (quando os
+        vértices projetam-se em dois triângulos adjacentes) ou em três
+        quadriláteros pelo baricentro (nos demais casos) e tomando a maior
+        distância dessas sub-regiões às respectivas faces em $B$;
+  \item \textbf{$u_4$:} proposta por Sacht e Jacobson especificamente para
+        triângulos finos cujas projeções se distribuem entre partes distintas de
+        $B$, avalia $\min\{h(T, \{q_1, q_2\}),\, h(T, \{q_1, q_3\})\}$ por meio
+        de interseções lineares das arestas de $T$ com os planos bissetores dos
+        pares de projeções (sendo $q_2, q_3$ as projeções da aresta mais curta).
+\end{itemize}
+Um triângulo é descartado imediatamente assim que qualquer cota na sequência
+resulta menor que $l$, evitando o cálculo das cotas subsequentes mais caras. Se
+nenhuma cota for suficiente para o descarte, $T$ recebe o mínimo entre as cotas
+calculadas e ingressa na fila de prioridade. No \emph{benchmark} completo com cerca de
+10\,000 pares do conjunto Thingi10K avaliado pelos autores originais, essa
+cascata mostrou-se 16 vezes mais rápida, em média, que o método de Zheng et
 al.~\parencite{zheng2022economic}.
 
 \subsection{Busca de aprofundamento iterativo}
@@ -267,22 +356,23 @@ corrente, e o limiar da iteração seguinte é o melhor valor deixado de fora. A
 \begin{figure*}[t]
 \centering
 \begin{subfigure}[b]{0.22\textwidth}
-  \centering\includegraphics[height=4.2cm]{figuras/lucy_original.jpg}
-  \caption{Lucy original.}
+  \centering\includegraphics[height=4.2cm]{figuras/90151_original.png}
+  \caption{Modelo \texttt{90151} original.}
 \end{subfigure}\hfill
 \begin{subfigure}[b]{0.37\textwidth}
-  \centering\includegraphics[height=4.2cm]{figuras/lucy_sobreposta.jpg}
+  \centering\includegraphics[height=4.2cm]{figuras/90151_sobreposta.png}
   \caption{Original sobreposta à decimada.}
 \end{subfigure}\hfill
 \begin{subfigure}[b]{0.37\textwidth}
-  \centering\includegraphics[height=4.2cm]{figuras/lucy_sobreposta_zoom.jpg}
+  \centering\includegraphics[height=4.2cm]{figuras/90151_sobreposta_zoom.png}
   \caption{Detalhe da sobreposição.}
 \end{subfigure}
-\caption{Par de malhas Lucy usado nos testes, visualizado no Blender. Nas imagens (b)
-e (c), a malha original aparece em vermelho e a decimada em branco; como estão muito
-próximas, elas se alternam ao longo de toda a superfície, o que torna difícil
-localizar o maximizador de $h(A,B)$.}
-\label{fig:lucy}
+\caption{Par de malhas do modelo \texttt{90151} (Thingi10K) usado nos testes,
+visualizado no Blender~\parencite{blender}. Nas imagens (b) e (c), a malha
+original aparece em vermelho e a decimada em branco; como estão muito próximas,
+elas se alternam ao longo de toda a superfície, o que torna difícil localizar o
+maximizador de $h(A,B)$.}
+\label{fig:90151}
 \end{figure*}
 
 % =============================================================================
@@ -302,21 +392,57 @@ memória cresce com o número de triângulos ativos e, na implementação origin
 também com todos os vértices e faces gerados, que são mantidos em vetores
 aumentados.
 
-\textbf{Proposta (IDA*).} Seja $U$ a maior cota superior ainda não refinada. Cada
-iteração define um limiar
-\begin{equation}
-  \theta = U - \max\!\left(\varepsilon,\ \tfrac{1}{4}(U - l)\right)
-  \label{eq:limiar}
-\end{equation}
-e percorre, em profundidade, cada triângulo original com $u > \theta$. Durante o
-percurso, um nó é (i) descartado se $u < l$; (ii) adiado se $u \le \theta$, e seu
-valor candidata-se ao próximo limiar; (iii) aceito se $u - l \le \varepsilon$; ou
-(iv) subdividido, com os filhos visitados em ordem decrescente de cota. Ao fim da
-iteração, $U$ recebe o maior valor adiado ou aceito, e a busca termina quando
-$U - l \le \varepsilon$. Como nenhum nó é armazenado fora da pilha de recursão, a
-memória da busca é $O(d)$, em que $d$ é a profundidade máxima de subdivisão, contra
-$O(w)$ da fila best-first, em que $w$ é a largura da fronteira.
-\pendente{provar/argumentar que a cota inferior e a cota superior final continuam válidas}
+\textbf{Proposta (IDA*).} Seja $U$ a maior cota superior ainda não refinada e
+$\varepsilon_{\text{esc}} = \varepsilon\, d_A$ a tolerância escalada. A busca em
+aprofundamento iterativo organiza-se em passadas sucessivas: cada iteração
+define um limiar $\theta \in (l, U)$ e percorre, em profundidade, cada triângulo
+original com $u > \theta$. Durante o percurso, um nó é (i) descartado
+definitivamente se $u < l$; (ii) adiado se $u \le \theta$, candidatando seu
+valor ao próximo $U$ e registrando-o nas estatísticas da passada; (iii) aceito se
+$u - l \le \varepsilon_{\text{esc}}$; ou (iv) subdividido em quatro filhos,
+visitados em ordem decrescente de cota superior para elevar $l$ o quanto antes.
+Ao fim da iteração, $U$ recebe o maior valor adiado ou aceito, e o processo
+termina quando $U - l \le \varepsilon_{\text{esc}}$. Como nenhum triângulo
+ativo é mantido fora da pilha de recursão, a memória auxiliar da busca cresce em
+$O(d)$, onde $d$ é a profundidade máxima de subdivisão, contra $O(w)$ da fila
+best-first, onde $w$ é a largura da fronteira. A validade das cotas finais é
+preservada porque $l$ resulta exclusivamente de distâncias reais de vértices em
+$A$ até $B$, e toda sub-região não descartada por $u < l$ tem cota superior
+limitada por $U$ ao término.
+
+Para controlar o compromisso entre o número de reexpansões e o trabalho por
+passada, o motor suporta três políticas principais de atualização de limiar:
+\begin{itemize}
+  \item \textbf{Decaimento fixo (\texttt{FixedDecay}):} reduz o limiar por uma
+        fração constante ($\alpha = 0{,}25$) do intervalo corrente,
+        \begin{equation}
+          \theta = U - \max\!\left(\varepsilon_{\text{esc}},\ \alpha(U - l)\right);
+          \label{eq:limiar}
+        \end{equation}
+  \item \textbf{Histograma adaptativo (\texttt{AdaptiveHistogram}):} acumula um
+        histograma de $8$ compartimentos uniformes sobre as cotas dos nós
+        adiados na iteração anterior dentro de $[l, U]$, localiza o quartil
+        superior $q_{75}$ (os $25\%$ maiores valores adiados) e ajusta
+        dinamicamente o decaimento como
+        $\alpha = \operatorname{clamp}\!\big((U - q_{75})/(U - l),\, 0{,}10,\, 0{,}50\big)$,
+        adaptando o passo à densidade real da fronteira adiada;
+  \item \textbf{Bisseção (\texttt{Bisection}):} fixa o limiar no ponto médio
+        do intervalo corrente, $\theta = l + \frac{1}{2}(U - l)$, reduzindo
+        substancialmente o número de passadas necessárias para convergir.
+\end{itemize}
+
+Além disso, como as iterações sucessivas do IDA* revisitam repetidamente os
+primeiros níveis da árvore de subdivisão a partir das faces originais de $A$,
+introduzimos \textbf{memoização em baixa profundidade} (\emph{shallow-depth
+memoization}). Uma tabela hash limitada em profundidade
+(\texttt{max\_cache\_depth} $= 4$) e em capacidade
+(\texttt{max\_cache\_entries} $= 65\,536$), indexada pelo par formado pelo
+índice da face raiz e pelo código de caminho quaternário na árvore de
+subdivisão, armazena em cache os pontos médios gerados, suas projeções na árvore
+AABB de $B$ e as cotas superiores resultantes dos quatro filhos. Dessa forma,
+evitam-se consultas redundantes à estrutura AABB e reavaliações da cascata de
+cotas nos níveis rasos de maior tráfego, mantendo o consumo de memória da cache
+estritamente limitado a poucos megabytes.
 
 % =============================================================================
 \section{Implementação}
@@ -325,23 +451,39 @@ $O(w)$ da fila best-first, em que $w$ é a largura da fronteira.
 trabalho: linguagem, bibliotecas, versão da baseline, alterações relevantes, hardware
 e parâmetros. O manual completo de instalação deve ficar no README do GitHub.}
 
-Partimos do código público dos autores (C++, Eigen, libigl~\parencite{libigl} e CGAL,
-licença MPL~2.0). A rotina de busca foi isolada em uma interface
-\texttt{DistanceSearchEngine} com duas implementações: \texttt{BestFirstEngine}, que
-reproduz o algoritmo original, e \texttt{IDAStarEngine}, a proposta. O motor é
-escolhido por argumento de linha de comando. Contadores de triângulos subdivididos e
-de chamadas a cada cota foram acrescentados aos dois motores.
-\pendente{commit/tag da baseline; versões de compilador e bibliotecas}
+Partimos do código público dos autores (C++, Eigen~\parencite{eigen} e
+libigl~\parencite{libigl}~v2.5.0, licença MPL~2.0). A rotina de busca foi
+isolada na interface abstrata \texttt{phd::search::DistanceSearchEngine}, com
+duas implementações intercambiáveis selecionadas via linha de comando:
+\texttt{BestFirstEngine}, que reproduz integralmente o algoritmo best-first
+original, e \texttt{IDAStarEngine}, que implementa o motor IDA* com as
+políticas de limiar e a memoização em baixa profundidade. Ambos os motores
+compartilham os mesmos módulos de avaliação das cotas em cascata, subdivisão
+1-para-4, árvore AABB sobre $B$ e telemetria detalhada (contagem de faces
+subdivididas, chamadas individuais de $u_0$ a $u_4$, tempo de construção da BVH
+e tempo efetivo da busca \texttt{bound\_time}). O projeto conta ainda com uma
+suíte em Python (\texttt{benchmarks/profile\_runner.py} e
+\texttt{benchmarks/compare\_engines.py}) que isola execuções, monitora o pico de
+memória residente (\texttt{VmHWM} em \texttt{/proc}) e verifica a paridade
+numérica. A compilação em modo \emph{Release} e os experimentos foram
+executados em Linux (Ubuntu~24.04.5~LTS) com GCC~13.3.0 e CMake~3.28.3, em
+processador Intel Core~i5-12400F (6 núcleos, 12 threads) e 15~GiB de RAM.
 
-\begin{lstlisting}[language=C++,caption={Núcleo recursivo do motor IDA* (simplificado).},label={lst:dfs}]
-void dfs(Node n, double theta, double& next) {
+\begin{lstlisting}[language=C++,caption={Núcleo recursivo do motor IDA* com cache rasa e estatísticas de adiamento (simplificado).},label={lst:dfs}]
+void dfs_branch(Node n, int root, int depth, uint64_t code,
+                double theta, double& next, DeferredStats& stats) {
   if (n.u < lower) return;                  // poda definitiva
-  if (n.u <= theta) { next = max(next, n.u); return; } // adiado
+  if (n.u <= theta) {                       // adiado + histograma
+    next = max(next, n.u); stats.record(n.u); return;
+  }
   if (n.u - lower <= tol) { next = max(next, n.u); return; }
-  auto kids = subdivide_1_to_4(n);           // atualiza lower
-  cascading_bounds(kids, lower);             // u1..u4
+  if (!lookup_shallow_cache(root, depth, code, kids)) {
+    subdivide_1_to_4(n); query_aabb_and_cascade(kids);
+    store_shallow_cache(root, depth, code, kids);
+  }
   sort_desc_by_upper(kids);
-  for (auto& k : kids) if (k.u >= lower) dfs(k, theta, next);
+  for (auto& k : kids)
+    if (k.u >= lower) dfs_branch(k, root, depth + 1, ...);
 }
 \end{lstlisting}
 
@@ -353,42 +495,49 @@ parâmetros, métricas, quantidade de execuções, sementes e regras de compara�
 e proposta devem ser avaliadas sob condições equivalentes.}
 
 \subsection{Questão experimental}
-Verificar se o IDA* obtém as mesmas cotas que a baseline, dentro de $\varepsilon$,
-com pico de memória menor, e quantificar o custo em tempo.
+Verificar se o IDA* obtém cotas equivalentes às da baseline, dentro da
+tolerância $\varepsilon$ especificada, com pico de memória residente inferior,
+quantificando o compromisso em tempo de busca e número de reexpansões.
 
 \subsection{Baseline e variantes}
-Baseline: \texttt{BestFirstEngine}, idêntico ao algoritmo original. Proposta:
-\texttt{IDAStarEngine}. Os dois motores usam o mesmo binário, as mesmas entradas e os
-mesmos parâmetros ($m = 10^6$, tolerância normalizada pela diagonal da caixa
-envolvente de $A$).
-\pendente{avaliar uma variante best-first que armazene só a fronteira, para separar o
-efeito da estratégia de busca do efeito da pré-alocação}
+Comparamos o motor baseline \texttt{BestFirstEngine} (\texttt{best\_first}),
+idêntico ao algoritmo de Sacht e Jacobson~\parencite{sacht2024cascading}, com
+duas configurações do motor proposto \texttt{IDAStarEngine}: política de
+decaimento fixo (\texttt{idastar\_fixed}, $\alpha = 0{,}25$) e política de
+bisseção (\texttt{idastar\_bisection}), ambas utilizando memoização em baixa
+profundidade (\texttt{max\_cache\_depth} $= 4$, até $65\,536$ entradas). Todos
+os motores compartilham o mesmo binário, as mesmas malhas de entrada e os
+mesmos parâmetros globais ($m = 10^6$, tolerância normalizada por $d_A$).
 
-\subsection{Dados, modelos ou cenas}
+\subsection{Dados, modelos e protocolo}
+Os experimentos utilizam uma amostra estratificada de 2\,000 pares de
+malhas extraídos do conjunto Thingi10K~\parencite{zhou2016thingi10k} (semente
+2026, estratificada por quartil do número de faces de $A$ com o dobro de peso no
+quartil superior):
 \begin{itemize}
-  \item \textbf{107100}: modelo do Thingi10K~\parencite{zhou2016thingi10k}
-        (4\,560 faces) e sua versão remalhada pelo TetWild~\parencite{hu2018tetwild}
-        (28\,196 faces), exemplo fornecido pelos autores;
-  \item \textbf{848343} (caso médio): modelo do Thingi10K e versão decimada
-        \pendente{número de faces e procedimento de decimação};
-  \item \textbf{Lucy}~\parencite{stanford3dscan}: 28\,055\,728 faces, e versão
-        decimada com 14\,027\,864 faces (Figura~\ref{fig:lucy})
-        \pendente{procedimento de decimação}.
+  \item \textbf{TetWild (1\,000 pares):} malha original $A$ comparada à sua
+        versão remalhada pelo TetWild~\parencite{hu2018tetwild};
+  \item \textbf{Decimação (1\,000 pares):} malha original $A$ comparada à sua
+        versão decimada por colapso de arestas (razão $0{,}5$) no Blender~5.3~\parencite{blender}.
 \end{itemize}
-\pendente{ampliar para 10 a 15 pares de malhas}
+A Figura~\ref{fig:90151} ilustra um par típico de malha original e versão
+decimada muito próximas, cenário em que o maximizador de $h(A,B)$ exige
+subdivisão extensiva ao longo da superfície.
 
-
-\subsection{Métricas e protocolo}
-Pico de memória residente (VmHWM em \texttt{/proc} e \texttt{getrusage}), tempo de
-parede e de CPU, número de triângulos subdivididos, chamadas a cada cota e cotas
-inferior e superior finais. Tolerâncias $\varepsilon \in \{10^{-4}, 10^{-8}\}$.
-Os resultados dos dois motores são considerados equivalentes quando ambos os
-intervalos satisfazem $u - l \le \varepsilon\, d_A$, em que $d_A$ é a diagonal da
-caixa envolvente de $A$, e se sobrepõem.
-Cada execução roda em um processo isolado, coordenado pelo script
-\texttt{benchmarks/compare\_engines.py}.
-\pendente{hardware e SO; repetições (mín.\ 3) com média e desvio padrão;
-acrescentar $\varepsilon = 10^{-2}$ e $10^{-3}$}
+Cada execução roda em processo isolado com tolerância $\varepsilon = 10^{-4}$ e
+tempo limite de 180~s, sob dois regimes: execução sem limite explícito de
+memória (Bateria~A) e execução sob teto físico de 200~MB sem swap via cgroup
+Linux (\texttt{MemoryMax=200M}, Bateria~C). Para avaliar a estabilidade temporal
+e resolver integralmente os casos mais exigentes, os 150 pares mais lentos na
+baseline (tempo $\ge 5{,}26$~s) foram repetidos três vezes (Fase~3), e os 8
+pares em que \texttt{idastar\_fixed} excedeu 180~s foram reexecutados com
+limite de 900~s. Medem-se o pico de memória residente (\texttt{VmHWM} em
+\texttt{/proc} e \texttt{ru\_maxrss} via \texttt{wait4()}), o tempo de parede
+total, o tempo efetivo da rotina de busca (\texttt{bound\_time}), o número de
+passadas do IDA* e os limites finais $[l, u_{\max}]$. Os resultados são
+considerados equivalentes quando ambos os intervalos satisfazem
+$u_{\max} - l \le \varepsilon\, d_A$ e se sobrepõem (ou coincidem com diferença
+inferior a $10^{-8}$).
 
 % =============================================================================
 \section{Resultados}
@@ -396,82 +545,266 @@ acrescentar $\varepsilon = 10^{-2}$ e $10^{-3}$}
 \orientacao{Apresente resultados quantitativos e visuais. Toda tabela e figura deve ser
 citada no texto e responder a uma questão experimental. Evite imagens meramente decorativas.}
 
-A Tabela~\ref{tab:preliminar} resume os resultados preliminares (uma execução por
-configuração). Em cinco das seis configurações, os dois motores obtiveram cotas
-idênticas. No par 848343 com $\varepsilon = 10^{-8}$, a cota inferior coincidiu e a
-superior diferiu, mas os dois intervalos satisfazem a tolerância
-($\varepsilon\, d_A = 1{,}90\times10^{-6}$): $1{,}80\times10^{-6}$ no IDA* e
-$2{,}2\times10^{-7}$ na baseline. O IDA* para assim que atinge a tolerância, enquanto
-o último passo da baseline termina com folga.
+\textbf{Paridade numérica.} Em todas as baterias e repetições avaliadas (2\,000
+pares nas Baterias~A e~C, além das três repetições dos 150 pares da Fase~3),
+registrou-se \textbf{zero divergência} entre o IDA* e a baseline nos pares
+concluídos. Na Bateria~A (repetição~1), \texttt{idastar\_fixed} concluiu
+1\,991 dos 2\,000 pares (1\,725 correspondências exatas e 266 convergências
+equivalentes, com 9 \emph{timeouts} no limite de 180~s), enquanto
+\texttt{idastar\_bisection} concluiu 1\,999 pares (1\,716 correspondências
+exatas e 283 convergências equivalentes, com 1 timeout em 180~s).
 
-\begin{table}[t]
-\caption{Resultados preliminares: pico de memória residente (MB), tempo de parede (s)
-e triângulos subdivididos (milhares). BF: best-first (baseline). Uma execução por
-configuração.}
-\label{tab:preliminar}
+\textbf{Memória e tempo de busca por faixa de subdivisão.} A
+Tabela~\ref{tab:thingi_faixas}, a Figura~\ref{fig:razoes} e a
+Figura~\ref{fig:scatter_rss} analisam os
+$n = 1\,991$ pares concluídos pelos três motores dentro do limite de 180~s na
+Bateria~A (excluindo os 9 pares em que \texttt{idastar\_fixed} atingiu
+timeout) conforme a quantidade de triângulos subdivididos pela baseline. Nos
+pares pequenos ($<10^3$ subdivisões, $n = 143$), o pico de RSS é dominado pela
+carga das malhas e da árvore AABB, mantendo a razão mediana praticamente igual a
+$1{,}000$. À medida que o refinamento cresce, a economia de memória torna-se
+expressiva: para pares com mais de $10^5$ subdivisões ($n = 940$), a razão
+mediana de RSS cai para $0{,}237$ (redução mediana de $76{,}3\%$), chegando a
+$0{,}178$--$0{,}179$ no subconjunto TetWild ($n = 583$, redução de $\sim 82\%$)
+e $0{,}327$--$0{,}328$ no subconjunto de decimação ($n = 357$, redução de
+$\sim 67\%$). Como mostra a distribuição completa na Figura~\ref{fig:scatter_rss},
+a razão de RSS cai monotonicamente com o número de subdivisões e evidencia a
+maior concentração de economias extremas nos pares TetWild.
+
+\begin{table*}[t]
+\caption{Resultados na Bateria~A (mediana $[Q_1;\, Q_3]$ para os $n = 1\,991$
+pares concluídos pelos três motores em até 180~s, excluindo os 9 timeouts
+de \texttt{idastar\_fixed}): razão IDA*/baseline de pico de memória residente
+(RSS) e tempo de busca (\texttt{bound\_time}), por faixa de subdivisões da
+baseline.}
+\label{tab:thingi_faixas}
 \centering
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llrrrrrr}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrcccc}
 \toprule
- & & \multicolumn{2}{c}{Memória (MB)} & \multicolumn{2}{c}{Tempo (s)} & \multicolumn{2}{c}{Subdiv. (mil)} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
-Par & $\varepsilon$ & BF & IDA* & BF & IDA* & BF & IDA* \\
+ & & \multicolumn{2}{c}{fixed} & \multicolumn{2}{c}{bisection} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Faixa & $n$ & RSS & Busca & RSS & Busca \\
 \midrule
-107100 & $10^{-4}$ & 132,5  & 20,0   & 3,2   & 14,1  & 400 & 2\,779 \\
-107100 & $10^{-8}$ & 142,5  & 20,0   & 3,3   & 71,5  & 451 & 16\,480 \\
-848343 & $10^{-4}$ & 360,1  & 60,4   & 12,0  & 22,7  & 916 & 3\,720 \\
-848343 & $10^{-8}$ & 441,1  & 60,7   & 15,6  & 75,7  & 1\,374 & 14\,280 \\
-Lucy   & $10^{-4}$ & 5\,993 & 4\,731 & 214,3 & 211,4 & 33  & 130 \\
-Lucy   & $10^{-8}$ & 6\,009 & 4\,715 & 203,2 & 258,3 & 66  & 1\,929 \\
+$<10^3$        & 143 & $1{,}000$ $[0{,}984;\,1{,}002]$ & $1{,}066$ $[0{,}988;\,1{,}133]$ & $0{,}999$ $[0{,}982;\,1{,}005]$ & $1{,}014$ $[0{,}964;\,1{,}071]$ \\
+$10^3$--$10^4$ & 283 & $0{,}938$ $[0{,}881;\,0{,}987]$ & $1{,}300$ $[1{,}113;\,1{,}913]$ & $0{,}938$ $[0{,}874;\,0{,}977]$ & $1{,}070$ $[0{,}994;\,1{,}370]$ \\
+$10^4$--$10^5$ & 625 & $0{,}794$ $[0{,}676;\,0{,}879]$ & $1{,}395$ $[1{,}139;\,2{,}047]$ & $0{,}795$ $[0{,}676;\,0{,}878]$ & $1{,}124$ $[0{,}994;\,1{,}451]$ \\
+$>10^5$        & 940 & $0{,}237$ $[0{,}141;\,0{,}399]$ & $2{,}901$ $[1{,}910;\,3{,}615]$ & $0{,}237$ $[0{,}141;\,0{,}399]$ & $1{,}870$ $[1{,}410;\,2{,}206]$ \\
 \bottomrule
 \end{tabular}
-\end{table}
-
-A Figura~\ref{fig:razoes} mostra a variação relativa de memória e de tempo do IDA* em
-relação à baseline. Nas malhas pequenas e médias, a memória caiu de 83\% a 86\% e o
-pico do IDA* ficou praticamente constante entre as tolerâncias (20,0~MB no par
-107100), enquanto o da baseline cresceu. O tempo, por outro lado, aumentou de 1,9 a
-21,6 vezes, acompanhando o número de triângulos subdivididos (4 a 37 vezes mais, por
-causa da reexpansão). Na Lucy, a redução foi de cerca de 21\% (1,26 a 1,29~GB) e o
-tempo variou de $-1\%$ a $+27\%$.
+\end{table*}
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-  ybar, width=\columnwidth, height=4.2cm,
-  bar width=5pt,
-  ylabel={IDA* / BF},
+  ybar, width=\columnwidth, height=4.4cm,
+  bar width=4.5pt,
+  ylabel={IDA* / baseline (mediana)},
   ymode=log, log origin=infty,
-  ymin=0.1, ymax=30,
-  ytick={0.1,1,10}, yticklabels={{0{,}1},1,10},
-  symbolic x coords={107100-4,107100-8,848343-4,848343-8,Lucy-4,Lucy-8},
-  xticklabels={{107100\\$10^{-4}$},{107100\\$10^{-8}$},{848343\\$10^{-4}$},{848343\\$10^{-8}$},{Lucy\\$10^{-4}$},{Lucy\\$10^{-8}$}},
-  xtick=data, xticklabel style={font=\tiny, align=center},
+  ymin=0.15, ymax=5,
+  ytick={0.2,0.5,1,2,4}, yticklabels={{0{,}2},{0{,}5},1,2,4},
+  symbolic x coords={f1,f2,f3,f4},
+  xticklabels={{$<10^3$},{$10^3$--$10^4$},{$10^4$--$10^5$},{$>10^5$}},
+  xtick=data, xticklabel style={font=\scriptsize, align=center},
   yticklabel style={font=\tiny}, ylabel style={font=\scriptsize},
   legend style={font=\tiny, at={(0.5,1.03)}, anchor=south, legend columns=2, draw=none},
   extra y ticks={1}, extra y tick labels={}, extra y tick style={grid=major, grid style={dashed,gray}},
 ]
-\addplot coordinates {(107100-4,0.151) (107100-8,0.140) (848343-4,0.168) (848343-8,0.138) (Lucy-4,0.789) (Lucy-8,0.785)};
-\addplot coordinates {(107100-4,4.40) (107100-8,21.59) (848343-4,1.89) (848343-8,4.85) (Lucy-4,0.99) (Lucy-8,1.27)};
-\legend{Memória, Tempo}
+\addplot coordinates {(f1,1.000) (f2,0.938) (f3,0.794) (f4,0.237)};
+\addplot coordinates {(f1,0.999) (f2,0.938) (f3,0.795) (f4,0.237)};
+\addplot coordinates {(f1,1.066) (f2,1.300) (f3,1.395) (f4,2.901)};
+\addplot coordinates {(f1,1.014) (f2,1.070) (f3,1.124) (f4,1.870)};
+\legend{RSS (fixed), RSS (bisection), Tempo busca (fixed), Tempo busca (bisection)}
 \end{axis}
 \end{tikzpicture}
-\caption{Razão IDA*/best-first do pico de memória e do tempo de parede (escala
-logarítmica; abaixo de 1, o IDA* é melhor).}
+\caption{Razão mediana IDA*/baseline de pico de RSS e tempo de busca por faixa
+de subdivisões da baseline (escala logarítmica; abaixo de 1, o IDA* é melhor).}
 \label{fig:razoes}
 \end{figure}
 
-\pendente{figura com a malha $A$, o par maximizador e o mapa de profundidade de subdivisão}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=4.8cm,
+  xmode=log, ymode=log,
+  xmin=0.8, xmax=4e7,
+  ymin=0.005, ymax=20,
+  xlabel={Subdivisões da baseline},
+  ylabel={Razão de RSS (IDA* / baseline)},
+  xlabel style={font=\scriptsize},
+  ylabel style={font=\scriptsize},
+  xticklabel style={font=\tiny},
+  yticklabel style={font=\tiny},
+  ytick={0.01,0.1,1,10},
+  yticklabels={{0{,}01},{0{,}1},1,10},
+  legend style={font=\tiny, at={(0.03,0.03)}, anchor=south west, draw=black!25, fill=white, fill opacity=0.85},
+  extra y ticks={1}, extra y tick labels={}, extra y tick style={grid=major, grid style={dashed,gray}},
+]
+\addplot[only marks, mark=*, mark size=0.65pt, color=blue!70!black, fill opacity=0.35, draw opacity=0]
+  table {figuras/scatter_tetwild.dat};
+\addplot[only marks, mark=*, mark size=0.65pt, color=orange!85!black, fill opacity=0.35, draw opacity=0]
+  table {figuras/scatter_decimacao.dat};
+\legend{TetWild, Decimação}
+\end{axis}
+\end{tikzpicture}
+\caption{Distribuição completa dos pares concluídos na Bateria~A com ao menos
+uma subdivisão ($n = 1\,988$, \texttt{idastar\_bisection} vs.\ baseline) em
+escala log-log: subdivisões da baseline contra razão de pico de RSS.}
+\label{fig:scatter_rss}
+\end{figure}
+
+No tempo de busca, observa-se uma vantagem clara da política de bisseção sobre o
+decaimento fixo. Enquanto \texttt{idastar\_fixed} realiza em mediana de 22 a 24
+passadas nas faixas acima de $10^3$ subdivisões (resultando em sobrecusto
+mediano de $2{,}901\times$ na faixa $>10^5$), \texttt{idastar\_bisection} converge
+em mediana com 10 a 11 passadas (redução de $2{,}17\times$ no número de
+iterações), mantendo o sobrecusto mediano de busca em $1{,}870\times$ na faixa
+$>10^5$ e apenas $1{,}124\times$ na faixa $10^4$--$10^5$.
+
+\textbf{Casos difíceis e estabilidade (Fase~3).} Nos 150 pares mais lentos da
+baseline (3 repetições cada; Tabela~\ref{tab:fase3}), \texttt{idastar\_bisection}
+concluiu todos os 150 pares dentro de 180~s com razão mediana de tempo de
+$1{,}60\times$ (média $1{,}74 \pm 0{,}54$, tempo médio $32{,}5$~s). Já
+\texttt{idastar\_fixed} concluiu 142 pares em até 180~s (mediana $1{,}99\times$,
+média $2{,}58 \pm 1{,}21$, tempo médio $38{,}4$~s); estendendo o limite para 900~s
+nos 8 pares restantes, todos concluíram entre 193~s e 327~s com correspondência
+exata e o mesmo RSS do \texttt{bisection}, elevando os totais de
+\texttt{idastar\_fixed} nos 150 pares para tempo médio de $50{,}8$~s, razão
+média de $2{,}62 \pm 1{,}21$ e mediana de $2{,}04\times$. Os tempos mostraram
+alta reprodutibilidade entre repetições, com coeficiente de variação mediano de
+$0{,}3\%$ na baseline e $0{,}2\%$ nas variantes IDA*.
+
+\begin{table*}[t]
+\caption{Desempenho e estabilidade temporal nos 150 pares mais lentos da baseline
+(Fase~3, 3 repetições por par). Os 8 pares que excederam 180~s no
+\texttt{idastar\_fixed} concluíram entre 193~s e 327~s sob limite de 900~s, com
+correspondência exata e o mesmo RSS do \texttt{idastar\_bisection}.}
+\label{tab:fase3}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lccccc}
+\toprule
+Motor / subconjunto & Pares & Tempo médio (s) & Razão média $\pm$ DP & Mediana & CV mediano [máx.] \\
+\midrule
+\texttt{best\_first} (pares completos do \texttt{fixed}) & 142 & $15{,}8$ & $1{,}00$ & $1{,}00$ & $0{,}3\%$ [$3{,}3\%$] \\
+\texttt{idastar\_fixed} ($\le 180$~s)                   & 142 & $38{,}4$ & $2{,}58 \pm 1{,}21$ & $1{,}99$ & $0{,}2\%$ [$2{,}0\%$] \\
+\texttt{idastar\_fixed} (completo, 8 pares até 900~s)    & 150 & $50{,}8$ & $2{,}62 \pm 1{,}21$ & $2{,}04$ & --- \\
+\texttt{idastar\_bisection} (mesmos 142 pares)           & 142 & $25{,}8$ & $1{,}73 \pm 0{,}54$ & $1{,}51$ & --- \\
+\texttt{idastar\_bisection} (todos)                      & 150 & $32{,}5$ & $1{,}74 \pm 0{,}54$ & $1{,}60$ & $0{,}2\%$ [$3{,}0\%$] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Restrição estrita de memória real (Bateria~C, 200~MB).} Sob teto físico
+de 200~MB de RAM sem swap (Tabela~\ref{tab:bateria_c}), a baseline completou
+1\,765 dos 2\,000 pares e sofreu 235 falhas por falta de memória (OOM). Em
+contraste, \texttt{idastar\_fixed} completou 1\,981 pares (10 OOMs e 9 timeouts
+independentes da memória) e \texttt{idastar\_bisection} completou 1\,989 pares
+(10 OOMs e 1 timeout independente da memória). Todos os 10 OOMs do IDA*
+ocorreram nos mesmos pares em que a baseline também falhou (etapa comum de
+leitura das malhas e construção da BVH, antes da busca), e em nenhum par a
+baseline concluiu quando o IDA* falhou por memória. Nos 6 casos mais pesados do
+TetWild (Tabela~\ref{tab:casos_extremos}), nos quais a baseline demandou entre
+4\,075~MB e 5\,941~MB de RSS, a variante \texttt{idastar\_bisection} concluiu
+integralmente utilizando entre 29~MB e 118~MB de RSS (reduções de $97{,}7\%$ a
+$99{,}3\%$).
+
+\begin{table}[t]
+\caption{Totais de execução sobre os 2\,000 pares na Bateria~C sob teto físico
+de 200~MB sem swap (\texttt{MemoryMax=200M}).}
+\label{tab:bateria_c}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{lrrr}
+\toprule
+Motor & OK & OOM & Timeout \\
+\midrule
+\texttt{best\_first}         & 1\,765 & 235 & 0 \\
+\texttt{idastar\_fixed}      & 1\,981 &  10 & 9 \\
+\texttt{idastar\_bisection} & 1\,989 &  10 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\caption{Casos extremos do subconjunto TetWild (Bateria~A): comparação entre a
+baseline e \texttt{idastar\_bisection} quanto ao tempo total e ao pico de RSS.}
+\label{tab:casos_extremos}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrrrccc}
+\toprule
+Par & Faces $A$ & Subdiv.\ baseline & Baseline (s / MB) & \texttt{bisection} (s / MB) & Red.\ RSS \\
+\midrule
+\texttt{1088140} & 718\,788 & 22\,790\,665 & $86{,}9$ / $5\,941$ & $169{,}2$ / $117$ & $98{,}0\%$ \\
+\texttt{1087143} & 718\,788 & 22\,133\,122 & $85{,}2$ / $5\,769$ & $165{,}0$ / $117$ & $98{,}0\%$ \\
+\texttt{1088138} & 718\,788 & 20\,809\,800 & $81{,}0$ / $5\,432$ & $158{,}8$ / $117$ & $97{,}8\%$ \\
+\texttt{1088051} & 718\,788 & 18\,637\,392 & $72{,}7$ / $5\,092$ & $149{,}5$ / $117$ & $97{,}7\%$ \\
+\texttt{1514905} &  52\,424 & 15\,353\,880 & $65{,}9$ / $4\,075$ & $174{,}5$ / $\phantom{0}29$ & $99{,}3\%$ \\
+\texttt{1088281} & 731\,862 & 15\,574\,405 & $59{,}5$ / $5\,140$ & $122{,}8$ / $118$ & $97{,}7\%$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 % =============================================================================
 \section{Discussão}
 % =============================================================================
+Os resultados confirmam a hipótese central do trabalho: substituir a fila de
+prioridade global do algoritmo de Sacht e Jacobson por uma busca em
+aprofundamento iterativo reduz drasticamente o consumo de memória nos casos de
+maior refinamento, preservando integralmente as garantias numéricas da cascata
+de cotas ($0$ divergências em 2\,000 pares). Enquanto a baseline acumula milhões
+de subtriângulos em memória (atingindo 4 a 6~GB de RSS em casos densos do
+TetWild e sofrendo 235 falhas sob limite físico de 200~MB), o IDA* mantém a
+fronteira na pilha de recursão, reduzindo as falhas por memória a apenas 10
+casos inerentes ao pré-processamento comum.
+
+A comparação entre as políticas de limiar evidencia o impacto do escalonamento
+das iterações sobre o custo temporal. A política de bisseção reduziu o número de
+passadas à metade em relação ao decaimento fixo ($\approx 2{,}17\times$ menos
+iterações), derrubando o sobrecusto mediano de busca nos casos mais pesados de
+$2{,}90\times$ para $1{,}87\times$ ($1{,}60\times$ nos 150 pares mais lentos,
+contra $2{,}04\times$ no passo fixo completo) e eliminando os estouros de tempo
+em 180~s observados na política fixa. Em conjunto com a memoização em baixa
+profundidade — que evita reavaliar a árvore AABB nos níveis superiores
+repetidamente visitados — e com o histograma adaptativo como alternativa
+sensível à distribuição da fronteira adiada, o motor IDA* torna o compromisso
+memória--tempo praticável mesmo em malhas complexas.
+
+\textbf{Limitações e aplicabilidade.} O uso do IDA* não é vantajoso em todos os
+cenários. Em malhas pequenas ou pares de baixa subdivisão ($<10^4$ faces
+subdivididas na baseline), o consumo de memória é dominado pela carga das
+malhas e pela construção da árvore AABB, mantendo a razão mediana de RSS entre
+$0{,}94$ e $1{,}00$, sem ganho prático relevante. Além disso, em ambientes com
+memória RAM abundante — nos quais a fila de prioridade global do método
+best-first cabe confortavelmente em memória física — o sobrecusto
+mediano de $1{,}87\times$ no tempo de busca imposto pelo \texttt{idastar\_bisection}
+nos casos de maior refinamento não se justifica frente à execução mais rápida da
+baseline. Por fim, os 10 casos de falha por memória na etapa anterior à busca sob
+teto de 200~MB evidenciam um limite inferior físico imposto pela representação
+das malhas de entrada e pela estrutura AABB compartilhada por ambos os motores.
 
 % =============================================================================
 \section{Conclusão}
 % =============================================================================
+Apresentamos uma reformulação da busca para o cálculo certificado da distância
+de Pompeiu-Hausdorff baseado em Sacht e Jacobson~\parencite{sacht2024cascading},
+substituindo a fila de prioridade global por um motor IDA* com políticas
+adaptativas de limiar e memoização limitada em baixa profundidade. Nos
+experimentos sobre 2\,000 pares do conjunto Thingi10K, o IDA* manteve 100\% de
+paridade numérica com a baseline, alcançou redução mediana de $76{,}3\%$ no
+pico de RSS em casos com alta taxa de subdivisão ($\sim 82\%$ no subconjunto
+TetWild) e reduziu as falhas de memória sob teto real de 200~MB de 235 para 10,
+com sobrecusto mediano de tempo de busca de $1{,}87\times$ na política de
+bisseção. Como trabalhos futuros, planeja-se avaliar comparativamente a
+política de histograma adaptativo em larga escala e investigar tolerâncias mais
+estritas ($\varepsilon = 10^{-8}$) e variantes da baseline sem pré-alocação.
 
 % =============================================================================
 % REFERÊNCIAS
